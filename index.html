@@ -4,7 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="mobile-web-app-capable" content="yes">
 <title>Trail Guardians</title>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Fredoka+One&display=swap" rel="stylesheet">
@@ -17,8 +16,8 @@ textarea,input{font-family:'Nunito',sans-serif;outline:none}
 .av{border-radius:50%;object-fit:cover;display:block;flex-shrink:0}
 .hdr{padding:11px 14px 9px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50;gap:8px}
 .nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:#0a0f06;display:flex;border-top:2px solid rgba(212,160,23,0.2);z-index:50}
-.nav button{flex:1;padding:7px 2px 5px;display:flex;flex-direction:column;align-items:center;gap:1px;background:none;font-size:8px;font-weight:800}
-.nav button .ni{font-size:16px}
+.nav button{flex:1;padding:7px 2px 5px;display:flex;flex-direction:column;align-items:center;gap:1px;background:none;font-size:7px;font-weight:800}
+.nav .ni{font-size:15px}
 .toast{position:fixed;bottom:70px;left:50%;transform:translateX(-50%);background:#2D5016;color:#D4A017;padding:8px 16px;border-radius:18px;font-weight:800;font-size:11px;z-index:200;border:2px solid #D4A017;white-space:nowrap;display:none}
 .mbg{position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:100;display:flex;align-items:flex-end;justify-content:center}
 .mdl{background:linear-gradient(180deg,#1a2510,#0e1609);border-radius:18px 18px 0 0;width:100%;max-width:480px;max-height:85vh;overflow-y:auto;padding:14px 14px 28px;border:1px solid rgba(212,160,23,0.13);border-bottom:none}
@@ -28,8 +27,8 @@ textarea,input{font-family:'Nunito',sans-serif;outline:none}
 .prg{background:rgba(245,237,216,0.08);border-radius:5px;height:7px;overflow:hidden}
 .pf{background:linear-gradient(90deg,#2D5016,#8BC34A);height:100%;border-radius:5px;transition:width 0.5s}
 .tg{font-size:8px;font-weight:800;padding:2px 7px;border-radius:8px}
-.snd{background:rgba(212,160,23,0.22);border:1.5px solid rgba(212,160,23,0.3);border-radius:50%;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;color:#D4A017;margin-left:5px}
-.qo{border-radius:12px;padding:12px;display:flex;align-items:center;gap:10px;transition:all 0.2s;margin-bottom:7px;width:100%}
+.snd{background:rgba(212,160,23,0.22);border:1.5px solid rgba(212,160,23,0.3);border-radius:50%;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;color:#D4A017;margin-left:5px;-webkit-user-select:none}
+.snd.active{background:rgba(212,160,23,0.5);animation:pulse 1s infinite}
 .bgrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;margin-bottom:16px}
 .si{border-radius:8px;padding:7px 9px;margin-bottom:3px;display:flex;align-items:center;gap:7px;cursor:pointer}
 canvas{border-radius:10px;touch-action:none}
@@ -37,6 +36,7 @@ canvas{border-radius:10px;touch-action:none}
 @keyframes pulse{0%,100%{opacity:1}50%{opacity:0.5}}
 @keyframes popIn{from{transform:scale(0.3);opacity:0}to{transform:scale(1);opacity:1}}
 @keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@keyframes celebrate{0%{transform:scale(1)}50%{transform:scale(1.1)}100%{transform:scale(1)}}
 </style>
 </head>
 <body>
@@ -47,50 +47,55 @@ const IMG={coyote:"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBQ
 const AV=[
 {id:"coyote",name:"Kai Coyote",emoji:"\u{1F43A}",color:"#D4603A",accent:"#F4A460",title:"Desert Trickster Guardian",personality:"Brave \u2022 Funny \u2022 Clever",
 backstory:"Kai grew up running across the hot sands of Joshua Tree, learning every secret hiding spot among the giant boulders. Kai uses jokes and tricks to outsmart danger, but underneath all the laughs is the bravest heart in the desert. Kai can find water where nobody else can \u2014 and always shares it, because Kai knows that in the desert, no one survives alone. When travelers are lost or thirsty, Kai is the first to appear with a grin and a canteen. Kai also talks to lizards.",
-power:"\u{1F335} Desert Sense \u2014 finds water and shares it with everyone",catchphrase:"Every rock hides a story \u2014 you just gotta flip it over!",
-guardian_way:"A true guardian shares what they have, especially when others are in need."},
+power:"\u{1F335} Desert Sense \u2014 finds water and shares it with everyone",catchphrase:"Every rock hides a story \u2014 you just gotta flip it over!",guardian_way:"A true guardian shares what they have, especially when others are in need."},
 {id:"condor",name:"Skye Condor",emoji:"\u{1F985}",color:"#C4713A",accent:"#E8B870",title:"Canyon Sky Guardian",personality:"Bold \u2022 Watchful \u2022 Free-spirited",
-backstory:"Skye soars above the Grand Canyon on wings that stretch nine feet wide. Once, the Condors nearly vanished from the sky \u2014 hunted and poisoned until fewer than 22 remained. But people who believed every living creature deserves a chance fought to bring them back, and Skye\u2019s family flies again because of it. Now Skye watches over the canyon, keeping an eye out for anyone in trouble and carrying messages between guardians who are far apart. Nothing escapes Skye\u2019s eagle eyes \u2014 especially injustice.",
-power:"\u{1F3D4}\uFE0F Sky Vision \u2014 spots anyone who needs help from miles away",catchphrase:"The world looks different from up here \u2014 come see!",
-guardian_way:"Every living creature deserves a chance. Stand up for those who cannot stand up for themselves."},
+backstory:"Skye soars above the Grand Canyon on wings that stretch nine feet wide. Once, the Condors nearly vanished \u2014 hunted and poisoned until fewer than 22 remained. But people who believed every living creature deserves a chance fought to bring them back, and Skye\u2019s family flies again. Now Skye watches over the canyon, keeping an eye out for anyone in trouble. Nothing escapes Skye\u2019s eagle eyes \u2014 especially injustice.",
+power:"\u{1F3D4}\uFE0F Sky Vision \u2014 spots anyone who needs help from miles away",catchphrase:"The world looks different from up here \u2014 come see!",guardian_way:"Every living creature deserves a chance. Stand up for those who cannot stand up for themselves."},
 {id:"sequoia_cat",name:"Ember Shadowpaw",emoji:"\u{1F431}",color:"#2D5016",accent:"#8BC34A",title:"Forest Fire Guardian",personality:"Quiet \u2022 Wise \u2022 Protective",
-backstory:"Ember is a mountain lion cub who lives among the oldest trees on Earth. Small but fierce, Ember protects the forest from anyone who would harm it. Like the sequoia trees, Ember is not afraid of fire \u2014 some fires help the forest grow back stronger. Ember listens to the ancient trees, who remember thousands of years of stories and teach that the forest belongs to everyone \u2014 not just the strong. Ember makes sure every creature in the forest has a safe place to rest, from the smallest beetle to the biggest bear.",
-power:"\u{1F332} Ancient Whisper \u2014 listens to the trees and protects every creature\u2019s home",catchphrase:"The trees remember everything. I listen.",
-guardian_way:"The world belongs to everyone. Make sure every creature has a safe place to call home."},
+backstory:"Ember is a mountain lion cub who lives among the oldest trees on Earth. Small but fierce, Ember protects the forest. Like the sequoia trees, Ember is not afraid of fire \u2014 some fires help the forest grow back stronger. Ember listens to the ancient trees, who teach that the forest belongs to everyone \u2014 not just the strong. Ember makes sure every creature has a safe place to rest, from the smallest beetle to the biggest bear.",
+power:"\u{1F332} Ancient Whisper \u2014 listens to the trees and protects every creature\u2019s home",catchphrase:"The trees remember everything. I listen.",guardian_way:"The world belongs to everyone. Make sure every creature has a safe place to call home."},
 {id:"fox",name:"Luna Swiftpaw",emoji:"\u{1F98A}",color:"#9B6BAE",accent:"#D4A5E8",title:"Twilight Trail Guardian",personality:"Creative \u2022 Curious \u2022 Dreamy",
-backstory:"Luna comes alive when the sun sets and the stars come out. This desert fox knows every constellation and can navigate by starlight alone. Luna paints pictures in the sand and finds beauty in the tiniest desert flower. When other animals feel scared of the dark or don\u2019t know which way to go, Luna sits with them and shares stories until the fear fades. Luna believes that everyone sees the world differently, and that listening to each other\u2019s stories is the most important thing guardians can do.",
-power:"\u2728 Star Map \u2014 guides the lost and comforts the afraid",catchphrase:"Look up! The stars are telling us where to go.",
-guardian_way:"When someone is scared or sad, sit with them. Listening is the bravest thing you can do."},
+backstory:"Luna comes alive when the sun sets and the stars come out. This desert fox knows every constellation and can navigate by starlight alone. Luna paints pictures in the sand and finds beauty in the tiniest desert flower. When other animals feel scared of the dark or don\u2019t know which way to go, Luna sits with them and shares stories until the fear fades. Luna believes that listening to each other\u2019s stories is the most important thing guardians can do.",
+power:"\u2728 Star Map \u2014 guides the lost and comforts the afraid",catchphrase:"Look up! The stars are telling us where to go.",guardian_way:"When someone is scared or sad, sit with them. Listening is the bravest thing you can do."},
 {id:"bear",name:"Moss Bigstep",emoji:"\u{1F43B}",color:"#5D4037",accent:"#A1887F",title:"River Guardian",personality:"Kind \u2022 Strong \u2022 Gentle",
-backstory:"Moss is a young black bear who guards the rivers and waterfalls of Kings Canyon. The biggest and strongest Trail Guardian, but also the most gentle \u2014 always first to help a lost baby deer or a bird with a hurt wing. Moss uses that strength to carry others when they\u2019re tired, to clear trails so everyone can pass, and to make sure the river\u2019s gifts reach every part of the forest, not just the easy places. When the forest is in danger, Moss is an unstoppable force \u2014 but Moss would always rather build than fight.",
-power:"\u{1F4A7} River Song \u2014 carries the tired and clears the path for others",catchphrase:"The river knows the way. Follow the sound.",
-guardian_way:"Use your strength to help others, not to show off. The strongest thing you can do is be gentle."}
+backstory:"Moss is a young black bear who guards the rivers and waterfalls of Kings Canyon. The biggest and strongest Trail Guardian, but also the most gentle \u2014 always first to help a lost baby deer or a bird with a hurt wing. Moss uses that strength to carry others when they\u2019re tired, to clear trails so everyone can pass, and to make sure the river\u2019s gifts reach every part of the forest. When the forest is in danger, Moss is unstoppable \u2014 but would always rather build than fight.",
+power:"\u{1F4A7} River Song \u2014 carries the tired and clears the path for others",catchphrase:"The river knows the way. Follow the sound.",guardian_way:"Use your strength to help others, not to show off. The strongest thing you can do is be gentle."}
 ];
 
-// BALANCED QUIZ: each character appears exactly 4 times across 20 answer slots
-// Answer mapping: [coyote, fox, condor, bear] / [condor, sequoia_cat, coyote, bear] / etc.
 const QUIZ=[
-{q:"You find a fork in the trail. What do you do?",
-opts:[{t:"Run down the wilder path!",e:"\u{1F3C3}",av:"coyote"},{t:"Draw a map of both paths",e:"\u{1F5FA}\uFE0F",av:"fox"},{t:"Look for clues about each one",e:"\u{1F50D}",av:"condor"},{t:"Wait for friends so we go together",e:"\u{1F91D}",av:"bear"}]},
-{q:"A baby bird fell out of its nest! What do you do?",
-opts:[{t:"Climb the tree to put it back!",e:"\u{1F333}",av:"condor"},{t:"Build it a tiny cozy new nest",e:"\u{1FAB9}",av:"sequoia_cat"},{t:"Figure out what kind of bird it is",e:"\u{1F4D6}",av:"coyote"},{t:"Guard it and find a ranger for help",e:"\u{1F6E1}\uFE0F",av:"bear"}]},
-{q:"It\u2019s your perfect day outside. What are you doing?",
-opts:[{t:"Climbing the tallest thing I can find!",e:"\u26F0\uFE0F",av:"coyote"},{t:"Painting or building something cool",e:"\u{1F3A8}",av:"fox"},{t:"Exploring something I\u2019ve never seen",e:"\u{1F9ED}",av:"sequoia_cat"},{t:"Having a picnic with people I love",e:"\u{1F9FA}",av:"bear"}]},
-{q:"You find a mysterious cave! What now?",
-opts:[{t:"Go inside right away!",e:"\u{1F526}",av:"condor"},{t:"Make up a story about who lived there",e:"\u{1F4DD}",av:"sequoia_cat"},{t:"Check for animal tracks at the entrance",e:"\u{1F43E}",av:"fox"},{t:"Make sure everyone is safe first",e:"\u26A0\uFE0F",av:"coyote"}]},
-{q:"What\u2019s your superpower?",
-opts:[{t:"Super strength to protect the wild!",e:"\u{1F4AA}",av:"bear"},{t:"Making anything I imagine become real",e:"\u2728",av:"fox"},{t:"Talking to animals to learn secrets",e:"\u{1F43F}\uFE0F",av:"condor"},{t:"Healing any hurt animal or plant",e:"\u{1F49A}",av:"sequoia_cat"}]}
+{q:"You find a fork in the trail. What do you do?",opts:[{t:"Run down the wilder path!",e:"\u{1F3C3}",av:"coyote"},{t:"Draw a map of both paths",e:"\u{1F5FA}\uFE0F",av:"fox"},{t:"Look for clues about each one",e:"\u{1F50D}",av:"condor"},{t:"Wait for friends so we go together",e:"\u{1F91D}",av:"bear"}]},
+{q:"A baby bird fell out of its nest! What do you do?",opts:[{t:"Climb the tree to put it back!",e:"\u{1F333}",av:"condor"},{t:"Build it a tiny cozy new nest",e:"\u{1FAB9}",av:"sequoia_cat"},{t:"Figure out what kind of bird it is",e:"\u{1F4D6}",av:"coyote"},{t:"Guard it and find a ranger for help",e:"\u{1F6E1}\uFE0F",av:"bear"}]},
+{q:"It\u2019s your perfect day outside. What are you doing?",opts:[{t:"Climbing the tallest thing I can find!",e:"\u26F0\uFE0F",av:"coyote"},{t:"Painting or building something cool",e:"\u{1F3A8}",av:"fox"},{t:"Exploring something I\u2019ve never seen",e:"\u{1F9ED}",av:"sequoia_cat"},{t:"Having a picnic with people I love",e:"\u{1F9FA}",av:"bear"}]},
+{q:"You find a mysterious cave! What now?",opts:[{t:"Go inside right away!",e:"\u{1F526}",av:"condor"},{t:"Make up a story about who lived there",e:"\u{1F4DD}",av:"sequoia_cat"},{t:"Check for animal tracks at the entrance",e:"\u{1F43E}",av:"fox"},{t:"Make sure everyone is safe first",e:"\u26A0\uFE0F",av:"coyote"}]},
+{q:"What\u2019s your superpower?",opts:[{t:"Super strength to protect the wild!",e:"\u{1F4AA}",av:"bear"},{t:"Making anything I imagine become real",e:"\u2728",av:"fox"},{t:"Talking to animals to learn secrets",e:"\u{1F43F}\uFE0F",av:"condor"},{t:"Healing any hurt animal or plant",e:"\u{1F49A}",av:"sequoia_cat"}]}
 ];
 
 const DESTS=[
-{id:"seaside",name:"HQ \u2014 Seaside",icon:"\u{1F3E0}",color:"#4A8FA8",date:"Jun 17",type:"start",briefing:"Mission HQ. Pack your gear. The journey begins at dawn."},
-{id:"pasadena",name:"Pasadena",icon:"\u{1F338}",color:"#9B6BAE",date:"Jun 17",type:"waypoint",briefing:"Night 1 base camp. Home of NASA and Mars rovers!",ch:{type:"trivia",q:"NASA\u2019s Jet Propulsion Lab is in Pasadena. What do they control?",opts:["Weather satellites","Mars rovers","Airplane traffic","Submarines"],ans:1}},
-{id:"joshua",name:"Joshua Tree NP",icon:"\u{1F335}",color:"#D4603A",date:"Jun 18",type:"park",briefing:"These bizarre trees are actually yuccas \u2014 some over 1,000 years old!",badge:"Desert Explorer",ch:{type:"sketch",prompt:"Draw a Joshua Tree. Label 3 things about how it survives in the desert."},facts:["Joshua Trees are actually yucca plants!","Some are over 1,000 years old","The park has TWO deserts \u2014 Mojave and Colorado"]},
-{id:"prescott",name:"Prescott, AZ",icon:"\u{1F332}",color:"#3A7D44",date:"Jun 18\u201320",type:"basecamp",briefing:"Arizona\u2019s mile-high city at 5,400 feet!",ch:{type:"trivia",q:"Prescott sits at 5,400 feet. How many feet are in a mile?",opts:["4,280","5,280","6,280","3,280"],ans:1},facts:["Called \u2018Everybody\u2019s Hometown\u2019","It SNOWS here \u2014 in Arizona!"]},
-{id:"grandcanyon",name:"Grand Canyon",icon:"\u{1F3D4}\uFE0F",color:"#C4713A",date:"Jun 20",type:"park",briefing:"One of the Seven Natural Wonders! 277 miles long, over a MILE deep.",badge:"Canyon Ranger",ch:{type:"sketch",prompt:"Sketch the canyon from the rim. How many colors in the rock layers?"},facts:["277 miles long, over a MILE deep!","Colorado River took ~6 MILLION years","Condors with 9-foot wingspans soar here!"]},
-{id:"lasvegas",name:"Las Vegas",icon:"\u2728",color:"#E8A030",date:"Jun 20\u201322",type:"city",briefing:"Even Trail Guardians need R&R! Only 4 inches of rain per year.",ch:{type:"trivia",q:"How many water jets does the Bellagio Fountain use?",opts:["200","600","1,200","2,500"],ans:2},facts:["Only ~4 inches of rain per year","Bellagio uses 1,200 jets up to 460 feet"]},
-{id:"sequoia",name:"Sequoia & Kings Canyon",icon:"\u{1F332}",color:"#2D5016",date:"Jun 22\u201323",type:"park",briefing:"Home of the BIGGEST trees on Earth!",badge:"Giant Tree Guardian",ch:{type:"sketch",prompt:"Stand at General Sherman\u2019s base and look UP. Draw what you see!"},facts:["General Sherman = world\u2019s largest tree by VOLUME","Sequoias need FIRE to reproduce!","Some are over 3,000 years old"]},
-{id:"home",name:"Home \u2014 Mission Complete!",icon:"\u{1F389}",color:"#4A8FA8",date:"Jun 24",type:"end",briefing:"Mission accomplished! 3 Junior Ranger badges earned."}
+{id:"seaside",name:"HQ \u2014 Seaside",icon:"\u{1F3E0}",color:"#4A8FA8",date:"Jun 17",type:"start",briefing:"Mission HQ. Pack your gear, check your supplies, and say goodbye to the ocean. The desert is calling.",mapfacts:["Your journey begins on the California coast","The Pacific Ocean is the largest ocean on Earth","Sea otters, whales, and pelicans live right offshore"]},
+{id:"pasadena",name:"Pasadena",icon:"\u{1F338}",color:"#9B6BAE",date:"Jun 17",type:"waypoint",briefing:"Night 1 base camp, tucked against the San Gabriel Mountains where the green world meets the desert.",
+ch:{type:"trivia",brief:"Before we reach the desert, we\u2019re passing through Pasadena \u2014 a city tucked against the San Gabriel Mountains. These mountains catch moisture from the Pacific Ocean, which is why this side is green and lush. But on the OTHER side? Bone-dry desert. Mountains can block rain from passing through \u2014 scientists call this a \u2018rain shadow.\u2019 The desert we\u2019re driving into tomorrow exists partly because of these mountains right here.",q:"What happens when mountains block rain from reaching the other side?",opts:["The other side gets more rain","It creates a \u2018rain shadow\u2019 \u2014 a dry area with very little rain","The mountains melt from the heat","The rain turns into snow"],ans:1},
+mapfacts:["The San Gabriel Mountains create a \u2018rain shadow\u2019 that makes the desert","Pasadena gets 300+ days of sunshine per year","NASA\u2019s JPL controls Mars rovers from here"]},
+{id:"joshua",name:"Joshua Tree NP",icon:"\u{1F335}",color:"#D4603A",date:"Jun 18",type:"park",briefing:"Welcome to one of the wildest landscapes in America. Joshua Trees aren\u2019t trees at all \u2014 they\u2019re giant yuccas!",badge:"Desert Explorer",
+ch:{type:"trivia",brief:"Joshua Trees aren\u2019t actually trees at all \u2014 they\u2019re giant yucca plants, and some have been standing in this desert for over 1,000 years. But here\u2019s the amazing part: Joshua Trees cannot make seeds on their own. They depend completely on one tiny creature \u2014 the yucca moth. The moth crawls inside the flower, collects pollen, carries it to another flower, and lays her eggs inside. When the eggs hatch, the caterpillars eat some of the seeds \u2014 but not all. The tree gets pollinated and the moth\u2019s babies get fed. Neither one can survive without the other.",q:"Joshua Trees depend on one special creature to help them make seeds. What is it?",opts:["Hummingbirds","The yucca moth","Honeybees","Desert tortoises"],ans:1},
+facts:["Joshua Trees are yucca plants, not trees \u2014 related to agave!","They depend on the yucca moth to reproduce \u2014 neither can survive alone","The park sits across TWO deserts \u2014 Mojave and Colorado","Kangaroo rats here NEVER drink water \u2014 their bodies make water from digesting seeds","Desert tortoises can live 80 years and survive a year without water"],
+mapfacts:["Home to two deserts \u2014 Mojave and Colorado","Joshua Trees need yucca moths to reproduce","Some of the darkest night skies in southern California"]},
+{id:"prescott",name:"Prescott, AZ",icon:"\u{1F332}",color:"#3A7D44",date:"Jun 18\u201320",type:"basecamp",briefing:"A mile-high city surrounded by ponderosa pines that smell like vanilla!",
+ch:{type:"trivia",brief:"Prescott sits at 5,400 feet in the mountains of central Arizona, surrounded by ponderosa pine forests. Arizona is home to the largest continuous ponderosa pine forest on Earth \u2014 over 2 million acres stretching from New Mexico to the Grand Canyon! Ponderosa pines have a secret: if you press your nose right into the bark of a big one on a warm day, it smells like vanilla or butterscotch. The smell comes from chemicals called terpenes that help protect the tree from insects. These trees also have super-thick bark \u2014 up to 6 inches \u2014 that shields them from wildfires.",q:"What do ponderosa pine trees smell like if you press your nose into the bark on a warm day?",opts:["Lemons","Vanilla or butterscotch","Pine needles","Nothing at all"],ans:1},
+facts:["Arizona has the largest continuous ponderosa pine forest on Earth \u2014 over 2 million acres!","Watson Lake\u2019s Granite Dells are 1.4 BILLION years old","Javelinas roam the streets at night \u2014 they look like pigs but aren\u2019t!","Bald eagles nest near Watson Lake in winter","Ponderosa bark smells like vanilla because of chemicals called terpenes"],
+mapfacts:["Near the world\u2019s largest ponderosa pine forest","Watson Lake boulders are 1.4 billion years old","Ponderosa bark smells like vanilla or butterscotch"]},
+{id:"grandcanyon",name:"Grand Canyon",icon:"\u{1F3D4}\uFE0F",color:"#C4713A",date:"Jun 20",type:"park",briefing:"One of the Seven Natural Wonders of the World. You\u2019re looking at nearly 2 billion years of Earth\u2019s history.",badge:"Canyon Ranger",
+ch:{type:"sketch",prompt:"Stand at the rim and draw what you see. Try to show the different colored rock layers.",writing:"How does it feel to look at something that took 6 million years to create? Does it make you feel big or small? What would you say to the Colorado River if it could hear you?",brief:"You\u2019re standing on rock that is nearly 2 billion years old \u2014 almost half the age of Earth itself. The Colorado River carved this canyon over about 6 million years, cutting through layer after layer of ancient rock. Each colored layer tells a different chapter: red layers were once sandy deserts, gray layers were ancient seas, and the dark rocks at the very bottom formed deep underground when the first simple life was just beginning."},
+facts:["277 miles long and over a MILE deep!","Colorado River took about 6 MILLION years to carve it","Oldest rocks at the bottom are nearly 2 BILLION years old","California Condors soar here with 9-foot wingspans \u2014 saved from extinction","The canyon creates its own weather \u2014 snow on the rim, warm at the bottom","Over 1,750 species of plants and 355 species of birds live here"],
+mapfacts:["277 miles long, over a MILE deep","Rocks at the bottom are nearly 2 billion years old","California Condors with 9-foot wingspans soar here"]},
+{id:"lasvegas",name:"Las Vegas",icon:"\u2728",color:"#E8A030",date:"Jun 20\u201322",type:"city",briefing:"Las Vegas sits in the Mojave Desert \u2014 one of the hottest, driest places in North America!",
+ch:{type:"trivia",brief:"Las Vegas sits in the Mojave Desert, one of the driest places in North America \u2014 only about 4 inches of rain fall here in an entire year! The city\u2019s name means \u2018The Meadows\u2019 in Spanish because early explorers found green meadows fed by natural springs. Even though it looks harsh, the desert is full of life: desert bighorn sheep climb rocky cliffs, kit foxes hunt at night when it\u2019s cool, and kangaroo rats survive without EVER drinking water \u2014 they get all the water they need as their bodies break down the dry seeds they eat. Over 40 million people visit Las Vegas every year, and the city recycles 99% of its indoor water.",q:"How do kangaroo rats survive in the desert without ever drinking water?",opts:["They drink cactus juice","They sleep through the hot months","Their bodies make water when they digest seeds","They lick morning dew off rocks"],ans:2},
+facts:["Only about 4 inches of rain per YEAR","Over 40 million visitors per year \u2014 more than Canada\u2019s entire population!","The city recycles 99% of its indoor water back into Lake Mead","\u2018Las Vegas\u2019 means \u2018The Meadows\u2019 \u2014 early explorers found green springs here","Desert bighorn sheep, kit foxes, and roadrunners live in the surrounding desert","The Flamingo hotel has real Chilean flamingos, pelicans, and turtles"],
+mapfacts:["40 million visitors per year","Only 4 inches of rain per year","Recycles 99% of indoor water"]},
+{id:"sequoia",name:"Sequoia & Kings Canyon",icon:"\u{1F332}",color:"#2D5016",date:"Jun 22\u201323",type:"park",briefing:"You\u2019re about to meet the BIGGEST living things on Earth!",badge:"Giant Tree Guardian",
+ch:{type:"sketch",prompt:"Stand at General Sherman\u2019s base and look UP. Draw what you see from the ground to the sky.",writing:"Imagine you are a giant sequoia tree. You have been standing here for 2,000 years. Write about three things you have \u2018seen\u2019 in your lifetime. What would you want to tell the humans who visit you?",brief:"General Sherman is 275 feet tall and weighs 2.7 million pounds \u2014 the largest living tree on Earth by volume. Giant sequoias can ONLY be found on the western slopes of the Sierra Nevada \u2014 nowhere else on the planet. Their cones are tiny, only the size of a chicken egg, but each holds about 200 seeds. Amazingly, sequoias NEED fire to reproduce \u2014 the heat opens the cones and releases the seeds, and the ash creates perfect soil for baby trees to grow."},
+facts:["General Sherman weighs about 2.7 MILLION pounds!","Sequoias can only be found naturally on the western Sierra Nevada \u2014 nowhere else on Earth","Cones are only the size of a chicken egg \u2014 each holds ~200 seeds","Sequoias NEED fire to reproduce \u2014 heat opens the cones and ash makes perfect soil","Bark can be up to 3 FEET thick and is fire-resistant \u2014 like armor","General Sherman grows enough new wood EACH YEAR to make a regular 60-foot tree","Sequoia roots spread over an acre but are only 6\u201312 feet deep \u2014 they hold each other up","Kings Canyon is deeper than the Grand Canyon in places!","Giant sequoias are NOT coast redwoods \u2014 sequoias are wider, redwoods are taller"],
+mapfacts:["Home to the largest living things on Earth","General Sherman weighs 2.7 million pounds","Sequoias need fire to reproduce"]},
+{id:"home",name:"Home \u2014 Mission Complete!",icon:"\u{1F389}",color:"#4A8FA8",date:"Jun 24",type:"end",briefing:"Mission accomplished, Trail Guardians! The wilderness is safer because of you.",mapfacts:["You made it back to the coast!","Mission complete!"]}
 ];
 
 const SCAV=[
@@ -105,14 +110,18 @@ const SCAV=[
 {id:"s9",t:"General Sherman Tree",e:"\u{1F332}",z:"Sequoia"},
 {id:"s10",t:"A waterfall you hear first",e:"\u{1F4A6}",z:"Sequoia"},
 {id:"s11",t:"A squirrel begging for lunch",e:"\u{1F43F}\uFE0F",z:"Any park"},
-{id:"s12",t:"A shooting star at night",e:"\u{1F320}",z:"Anywhere dark"}
+{id:"s12",t:"A shooting star at night",e:"\u{1F320}",z:"Anywhere dark"},
+{id:"s13",t:"A ponderosa pine that smells like vanilla",e:"\u{1F332}",z:"Prescott"},
+{id:"s14",t:"A roadrunner!",e:"\u{1F426}",z:"Desert / AZ"},
+{id:"s15",t:"Moro Rock\u2019s 400 steps",e:"\u{1FAA8}",z:"Sequoia"}
 ];
 
 const CARACT=[
-{id:"ca1",title:"Desert Decoder",type:"trivia",icon:"\u{1F50D}",qs:[{q:"What helps cacti survive without much water?",a:"They store water in thick stems with waxy skin"},{q:"Why are desert sunsets so colorful?",a:"Dust particles scatter light into vivid reds and oranges"}]},
-{id:"ca2",title:"Canyon Time Machine",type:"creative",icon:"\u23F0",prompt:"The Grand Canyon\u2019s oldest rocks are nearly 2 BILLION years old. Write a story about what Earth looked like then."},
-{id:"ca3",title:"Neon Architect",type:"drawing",icon:"\u{1F3A8}",prompt:"Design your own Las Vegas hotel! Draw it, give it a theme, name it."},
-{id:"ca4",title:"Tree Guardian Oath",type:"creative",icon:"\u{1F4DC}",prompt:"Write an oath all Trail Guardians must take before entering the Giant Forest."}
+{id:"ca1",title:"Desert Decoder",type:"trivia",icon:"\u{1F50D}",qs:[{q:"What helps cacti survive without much water?",a:"They store water in thick stems with waxy skin to prevent evaporation"},{q:"Why are desert sunsets so colorful?",a:"Dust particles in dry air scatter light into vivid reds, oranges, and purples"},{q:"How does a kangaroo rat survive without ever drinking water?",a:"Its body makes water as a byproduct of digesting the dry seeds it eats!"}]},
+{id:"ca2",title:"Canyon Time Machine",type:"creative",icon:"\u23F0",prompt:"The Grand Canyon\u2019s oldest rocks are nearly 2 BILLION years old. Write a short story about what Earth looked like then. What creatures existed? What did the sky look like?"},
+{id:"ca3",title:"Neon Architect",type:"drawing",icon:"\u{1F3A8}",prompt:"Design your own Las Vegas hotel! Draw it, give it a wild theme, name it, and describe the pool."},
+{id:"ca4",title:"Tree Guardian Oath",type:"creative",icon:"\u{1F4DC}",prompt:"Write an oath all Trail Guardians must take before entering the Giant Forest. What do you promise to protect? What rules should every visitor follow?"},
+{id:"ca5",title:"Mission Debrief",type:"creative",icon:"\u{1F4CB}",prompt:"Rate the entire trip 1\u201310 stars. What was the single most amazing thing you saw? What would you tell a friend who\u2019s never been to a national park? If you could go back to ONE place, where and why?"}
 ];
 
 const BADGES=[
@@ -126,404 +135,270 @@ const BADGES=[
 ];
 
 const JP={
-joshua:["How did it FEEL standing in the desert?","Describe a Joshua Tree in your own words"],
-prescott:["How is Prescott different from home?","Favorite thing about Watson Lake?"],
-grandcanyon:["Your EXACT first words seeing the Canyon?","Describe it in 3 words:"],
-lasvegas:["Describe the Bellagio Fountains","Most amazing thing on the Strip at night?"],
-sequoia:["How did you feel next to General Sherman?","Write the trees a letter about the world today:"]
+joshua:["How did it FEEL standing in the desert?","Describe a Joshua Tree in your own words","What was the strangest thing you saw or heard?"],
+prescott:["How is Prescott different from home?","What was your favorite thing about Watson Lake?","Did you see any wildlife? Describe it!"],
+grandcanyon:["What were your EXACT first words when you saw the Canyon?","Describe it in only 3 words:","Did it make you feel big or small? Why?"],
+lasvegas:["What surprised you most about Las Vegas?","Describe the Bellagio Fountains","How is the desert here different from Joshua Tree?"],
+sequoia:["How did you feel standing next to General Sherman Tree?","Describe climbing Moro Rock \u2014 scary, exciting, or both?","Write the giant trees a letter about the world today:"]
 };
 
-// ── Helpers ──
-function speak(t){if(!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.rate=0.88;u.pitch=1.05;u.lang="en-US";speechSynthesis.speak(u)}
-function sndBtn(t,s){s=s||26;return '<button class="snd" style="width:'+s+'px;height:'+s+'px;font-size:'+(s*0.45)+'px" onclick="event.stopPropagation();speak(\''+t.replace(/'/g,"\\'").replace(/\n/g,' ')+'\')">\u{1F50A}</button>'}
-function avImg(id,sz,brd){const src=IMG[id];if(!src)return '<div class="av" style="width:'+sz+'px;height:'+sz+'px;background:#D4A01722;border:'+(brd||'2px solid rgba(212,160,23,0.4)')+';display:flex;align-items:center;justify-content:center;font-size:'+(sz*0.55)+'px">'+(AV.find(a=>a.id===id)?.emoji||'')+'</div>';return '<img src="'+src+'" class="av" style="width:'+sz+'px;height:'+sz+'px;border:'+(brd||'2px solid rgba(212,160,23,0.4)')+'">'}
+// Correct map positions from real lat/lng
+const MAPPOS=[{x:50,y:79},{x:165,y:289},{x:227,y:299},{x:340,y:256},{x:350,y:127},{x:257,y:127},{x:145,y:84},{x:50,y:79}];
 
-const SK="tg-v8";
-let S;
+// ── TTS ──
+let _bv=null,_spk=false;
+function _fv(){if(_bv)return _bv;const v=speechSynthesis.getVoices();if(!v.length)return null;const p=["Samantha","Ava","Joelle","Google US English","Google UK English Female","Karen","Moira"];for(const n of p){const f=v.find(x=>x.name.indexOf(n)>=0);if(f){_bv=f;return f}}const en=v.filter(x=>x.lang&&x.lang.startsWith("en"));if(en.length){const e=en.find(x=>x.name.indexOf("Enhanced")>=0);if(e){_bv=e;return e}_bv=en[0];return en[0]}_bv=v[0];return v[0]}
+if(window.speechSynthesis)speechSynthesis.onvoiceschanged=function(){_fv()};
+function speak(t){if(!window.speechSynthesis)return;if(_spk){speechSynthesis.cancel();_spk=false;return}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.rate=0.92;u.pitch=1.0;u.lang="en-US";const v=_fv();if(v)u.voice=v;u.onend=function(){_spk=false;document.querySelectorAll('.snd.active').forEach(b=>b.classList.remove('active'))};u.onerror=function(){_spk=false};_spk=true;speechSynthesis.speak(u)}
+function stopSpeak(){if(window.speechSynthesis){speechSynthesis.cancel();_spk=false;document.querySelectorAll('.snd.active').forEach(b=>b.classList.remove('active'))}}
+let _si=0;
+function sB(t,s){s=s||26;const id='sb-'+(_si++);return '<button class="snd" id="'+id+'" data-text="'+t.replace(/"/g,'&quot;').replace(/'/g,'&#39;')+'" style="width:'+s+'px;height:'+s+'px;font-size:'+(s*0.45)+'px">\u{1F50A}</button>'}
+function aI(id,sz,br){const src=IMG[id];if(!src){const a=AV.find(x=>x.id===id);return '<div class="av" style="width:'+sz+'px;height:'+sz+'px;background:#D4A01722;border:'+(br||'2px solid rgba(212,160,23,0.4)')+';display:flex;align-items:center;justify-content:center;font-size:'+(sz*0.55)+'px">'+(a?.emoji||'')+'</div>'}return '<img src="'+src+'" class="av" style="width:'+sz+'px;height:'+sz+'px;border:'+(br||'2px solid rgba(212,160,23,0.4)')+'">'}
+
+const SK="tg-v10";let S;
 function def(){return{agentName:"",avatarId:null,unlockedDests:["seaside","pasadena"],completedChallenges:[],scavengerFound:[],journalEntries:{},carEntries:{},earnedBadges:["b_launch"],sketches:{},drawings:{},xp:0,rank:"Recruit",started:false,quizDone:false}}
 function load(){try{const r=localStorage.getItem(SK);S=r?{...def(),...JSON.parse(r)}:def()}catch(e){S=def()}}
 function save(){try{localStorage.setItem(SK,JSON.stringify(S))}catch(e){}}
 function addXP(n,r){S.xp+=n;S.rank=S.xp>=1000?"Grand Trail Guardian":S.xp>=700?"Senior Ranger":S.xp>=450?"Field Agent":S.xp>=250?"Trail Scout":S.xp>=100?"Junior Ranger":"Recruit";save();toast('+'+n+' XP \u2014 '+r)}
 function earnBadge(id){if(S.earnedBadges.includes(id))return;S.earnedBadges.push(id);save();const b=BADGES.find(x=>x.id===id);if(b)toast('\u{1F3C5} Badge: '+b.name+'!')}
-function completeDest(did){if(S.completedChallenges.includes(did))return;S.completedChallenges.push(did);const idx=DESTS.findIndex(d=>d.id===did);if(idx<DESTS.length-1){const nxt=DESTS[idx+1].id;if(!S.unlockedDests.includes(nxt))S.unlockedDests.push(nxt)}const d=DESTS.find(d=>d.id===did);if(d?.type==="park"){const pb=BADGES.find(b=>b.pk===did);if(pb&&!S.earnedBadges.includes(pb.id))S.earnedBadges.push(pb.id)}if(DESTS.filter(d=>d.type==="park").every(d=>S.completedChallenges.includes(d.id))&&!S.earnedBadges.includes("b_complete"))S.earnedBadges.push("b_complete");save();addXP(100,"Challenge completed!")}
+function completeDest(did){if(S.completedChallenges.includes(did))return;S.completedChallenges.push(did);const i=DESTS.findIndex(d=>d.id===did);if(i<DESTS.length-1){const n=DESTS[i+1].id;if(!S.unlockedDests.includes(n))S.unlockedDests.push(n)}const d=DESTS.find(d=>d.id===did);if(d?.type==="park"){const p=BADGES.find(b=>b.pk===did);if(p&&!S.earnedBadges.includes(p.id))S.earnedBadges.push(p.id)}if(DESTS.filter(d=>d.type==="park").every(d=>S.completedChallenges.includes(d.id))&&!S.earnedBadges.includes("b_complete"))S.earnedBadges.push("b_complete");save();addXP(100,"Challenge completed!")}
 let _tt;function toast(m){const el=document.getElementById('toast');if(!el)return;el.textContent=m;el.style.display='block';clearTimeout(_tt);_tt=setTimeout(()=>el.style.display='none',2800)}
 let scr="home";
 
-// ── Drawing Canvas ──
-function initCanvas(canvasId,w,h){
-  const c=document.getElementById(canvasId);if(!c)return;
-  const ctx=c.getContext('2d');ctx.fillStyle='#F5EDD8';ctx.fillRect(0,0,w,h);
-  ctx.strokeStyle='#1a2510';ctx.lineWidth=3;ctx.lineCap='round';ctx.lineJoin='round';
-  let drawing=false,lx=0,ly=0;
-  function pos(e){const r=c.getBoundingClientRect();const t=e.touches?e.touches[0]:e;return{x:(t.clientX-r.left)*(w/r.width),y:(t.clientY-r.top)*(h/r.height)}}
-  c.addEventListener('mousedown',e=>{drawing=true;const p=pos(e);lx=p.x;ly=p.y});
-  c.addEventListener('mousemove',e=>{if(!drawing)return;const p=pos(e);ctx.beginPath();ctx.moveTo(lx,ly);ctx.lineTo(p.x,p.y);ctx.stroke();lx=p.x;ly=p.y});
-  c.addEventListener('mouseup',()=>drawing=false);
-  c.addEventListener('touchstart',e=>{e.preventDefault();drawing=true;const p=pos(e);lx=p.x;ly=p.y},{passive:false});
-  c.addEventListener('touchmove',e=>{e.preventDefault();if(!drawing)return;const p=pos(e);ctx.beginPath();ctx.moveTo(lx,ly);ctx.lineTo(p.x,p.y);ctx.stroke();lx=p.x;ly=p.y},{passive:false});
-  c.addEventListener('touchend',()=>drawing=false);
-  return ctx;
-}
-function setColor(canvasId,color){const c=document.getElementById(canvasId);if(c)c.getContext('2d').strokeStyle=color}
-function setSize(canvasId,sz){const c=document.getElementById(canvasId);if(c)c.getContext('2d').lineWidth=sz}
-function clearCanvas(canvasId,w,h){const c=document.getElementById(canvasId);if(c){const ctx=c.getContext('2d');ctx.fillStyle='#F5EDD8';ctx.fillRect(0,0,w,h)}}
-function saveDrawing(key){const c=document.getElementById('draw-canvas');if(!c)return;S.drawings=S.drawings||{};S.drawings[key]=c.toDataURL('image/jpeg',0.6);save();addXP(30,'Drawing saved!');closeModal();render()}
+// ── Canvas ──
+function initCanvas(cid,w,h){const c=document.getElementById(cid);if(!c)return;const ctx=c.getContext('2d');ctx.fillStyle='#F5EDD8';ctx.fillRect(0,0,w,h);ctx.strokeStyle='#1a2510';ctx.lineWidth=3;ctx.lineCap='round';ctx.lineJoin='round';let dr=false,lx=0,ly=0;function pos(e){const r=c.getBoundingClientRect();const t=e.touches?e.touches[0]:e;return{x:(t.clientX-r.left)*(w/r.width),y:(t.clientY-r.top)*(h/r.height)}}c.onmousedown=e=>{dr=true;const p=pos(e);lx=p.x;ly=p.y};c.onmousemove=e=>{if(!dr)return;const p=pos(e);ctx.beginPath();ctx.moveTo(lx,ly);ctx.lineTo(p.x,p.y);ctx.stroke();lx=p.x;ly=p.y};c.onmouseup=()=>dr=false;c.addEventListener('touchstart',e=>{e.preventDefault();dr=true;const p=pos(e);lx=p.x;ly=p.y},{passive:false});c.addEventListener('touchmove',e=>{e.preventDefault();if(!dr)return;const p=pos(e);ctx.beginPath();ctx.moveTo(lx,ly);ctx.lineTo(p.x,p.y);ctx.stroke();lx=p.x;ly=p.y},{passive:false});c.addEventListener('touchend',()=>dr=false)}
+function setColor(cid,c){const el=document.getElementById(cid);if(el)el.getContext('2d').strokeStyle=c}
+function setSize(cid,s){const el=document.getElementById(cid);if(el)el.getContext('2d').lineWidth=s}
+function clearCanvas(cid,w,h){const c=document.getElementById(cid);if(c){const ctx=c.getContext('2d');ctx.fillStyle='#F5EDD8';ctx.fillRect(0,0,w,h)}}
+function saveDrawing(k){const c=document.getElementById('dc');if(!c)return;S.drawings=S.drawings||{};S.drawings[k]=c.toDataURL('image/jpeg',0.6);save();addXP(30,'Drawing saved!')}
+function drawTools(){return '<div style="display:flex;gap:4px;margin:6px 0;flex-wrap:wrap">'+['#1a2510','#D4603A','#2D5016','#C4713A','#9B6BAE','#4A8FA8','#E8A030','#8B3A1A','#EF5350','#F5EDD8'].map(c=>'<button onclick="setColor(\'dc\',\''+c+'\')" style="width:22px;height:22px;border-radius:50%;background:'+c+';border:2px solid rgba(245,237,216,0.2)"></button>').join('')+'<button onclick="setSize(\'dc\',2)" style="padding:2px 7px;border-radius:6px;background:rgba(245,237,216,0.1);color:#F5EDD8;font-size:8px;font-weight:700">Fine</button><button onclick="setSize(\'dc\',6)" style="padding:2px 7px;border-radius:6px;background:rgba(245,237,216,0.1);color:#F5EDD8;font-size:8px;font-weight:700">Thick</button><button onclick="clearCanvas(\'dc\',300,200)" style="padding:2px 7px;border-radius:6px;background:rgba(245,237,216,0.1);color:#F5EDD8;font-size:8px;font-weight:700">Clear</button></div>'}
 
 // ── Modal ──
-function showModal(h){
-  let o=document.getElementById('mo');if(o)o.remove();
-  o=document.createElement('div');o.id='mo';o.className='mbg';
-  o.onclick=function(e){if(e.target===o){o.remove()}};
-  const m=document.createElement('div');m.className='mdl';m.onclick=function(e){e.stopPropagation()};
-  m.innerHTML='<div style="width:32px;height:3px;background:rgba(245,237,216,0.12);border-radius:2px;margin:0 auto 12px"></div>'+h+'<button onclick="closeModal()" style="width:100%;padding:10px;margin-top:12px;border:1px solid rgba(245,237,216,0.12);background:none;color:#F5EDD8;border-radius:8px;font-weight:700;font-size:11px">Close</button>';
-  o.appendChild(m);document.body.appendChild(o);
-  // init canvas if present
-  setTimeout(()=>{if(document.getElementById('draw-canvas'))initCanvas('draw-canvas',300,200)},50);
-}
-function closeModal(){const o=document.getElementById('mo');if(o)o.remove()}
+function showModal(h){let o=document.getElementById('mo');if(o)o.remove();o=document.createElement('div');o.id='mo';o.className='mbg';o.onclick=e=>{if(e.target===o)closeModal()};const m=document.createElement('div');m.className='mdl';m.onclick=e=>e.stopPropagation();m.innerHTML='<div style="width:32px;height:3px;background:rgba(245,237,216,0.12);border-radius:2px;margin:0 auto 12px"></div>'+h+'<button onclick="closeModal()" style="width:100%;padding:10px;margin-top:12px;border:1px solid rgba(245,237,216,0.12);background:none;color:#F5EDD8;border-radius:8px;font-weight:700;font-size:11px">Close</button>';o.appendChild(m);document.body.appendChild(o);setTimeout(()=>{if(document.getElementById('dc'))initCanvas('dc',300,200)},50)}
+function closeModal(){stopSpeak();const o=document.getElementById('mo');if(o)o.remove()}
 
-// ── Main Render ──
-function render(){
-  if(!S.started){renderOnboard();return}
-  const av=AV.find(a=>a.id===S.avatarId);const ac=av?.color||"#D4A017";
-  let h='<div class="hdr" style="background:linear-gradient(135deg,'+ac+'44,#1a2510);border-bottom:3px solid '+ac+'55">';
-  if(av)h+=avImg(av.id,38,'2px solid '+ac);
-  h+='<div style="flex:1"><div class="fc" style="font-size:1rem;color:#D4A017">\u{1F6E1}\uFE0F Trail Guardians</div><div style="font-size:9px;color:rgba(245,237,216,0.4);letter-spacing:2px;text-transform:uppercase">'+(av?av.name:'Agent '+S.agentName)+'</div></div>';
-  h+='<div style="text-align:right"><div class="fc" style="font-size:1.15rem;color:#D4A017">'+S.xp+' <span style="font-size:9px;color:rgba(245,237,216,0.4)">XP</span></div><div style="font-size:8px;color:#8BC34A;font-weight:800;text-transform:uppercase;letter-spacing:1px">'+S.rank+'</div></div></div>';
-  h+='<div style="padding-bottom:76px;min-height:calc(100vh - 110px)">';
-  if(scr==="home")h+=pgHome();
-  else if(scr==="map")h+=pgMap();
-  else if(scr==="act")h+=pgAct();
-  else if(scr==="journal")h+=pgJournal();
-  else if(scr==="badges")h+=pgBadges();
-  else if(scr==="scrap")h+=pgScrap();
-  else if(scr==="lodge")h+=pgLodge();
-  h+='</div>';
-  h+='<nav class="nav">';
-  [["home","\u{1F5FA}\uFE0F","Mission"],["map","\u{1F4CD}","Map"],["act","\u{1F3AE}","Activities"],["journal","\u270F\uFE0F","Journal"],["lodge","\u{1F3E0}","Lodge"],["badges","\u2B50","Badges"],["scrap","\u{1F4F8}","Scrapbook"]].forEach(function(n){
-    h+='<button onclick="scr=\''+n[0]+'\';render()" style="color:'+(scr===n[0]?'#D4A017':'rgba(245,237,216,0.28)')+'"><span class="ni">'+n[1]+'</span>'+n[2]+'</button>';
-  });
-  h+='</nav><div id="toast" class="toast"></div>';
-  document.getElementById('app').innerHTML=h;
-}
+// ── Render ──
+function render(){stopSpeak();_si=0;if(!S.started){renderOnboard();return}
+const av=AV.find(a=>a.id===S.avatarId),ac=av?.color||"#D4A017";
+let h='<div class="hdr" style="background:linear-gradient(135deg,'+ac+'44,#1a2510);border-bottom:3px solid '+ac+'55">';
+if(av)h+=aI(av.id,38,'2px solid '+ac);
+h+='<div style="flex:1"><div class="fc" style="font-size:1rem;color:#D4A017">\u{1F6E1}\uFE0F Trail Guardians</div><div style="font-size:9px;color:rgba(245,237,216,0.4);letter-spacing:2px;text-transform:uppercase">'+(av?av.name:'Agent '+S.agentName)+'</div></div>';
+h+='<div style="text-align:right"><div class="fc" style="font-size:1.15rem;color:#D4A017">'+S.xp+' <span style="font-size:9px;color:rgba(245,237,216,0.4)">XP</span></div><div style="font-size:8px;color:#8BC34A;font-weight:800;text-transform:uppercase;letter-spacing:1px">'+S.rank+'</div></div></div>';
+h+='<div style="padding-bottom:76px;min-height:calc(100vh - 110px)">';
+const pages={home:pgHome,map:pgMap,act:pgAct,journal:pgJournal,lodge:pgLodge,badges:pgBadges,scrap:pgScrap};
+h+=(pages[scr]||pgHome)();
+h+='</div><nav class="nav">';
+[["home","\u{1F5FA}\uFE0F","Mission"],["map","\u{1F4CD}","Map"],["act","\u{1F3AE}","Activities"],["journal","\u270F\uFE0F","Journal"],["lodge","\u{1F3E0}","Lodge"],["badges","\u2B50","Badges"],["scrap","\u{1F4F8}","Scrapbook"]].forEach(n=>{h+='<button onclick="scr=\''+n[0]+'\';render()" style="color:'+(scr===n[0]?'#D4A017':'rgba(245,237,216,0.28)')+'"><span class="ni">'+n[1]+'</span>'+n[2]+'</button>'});
+h+='</nav><div id="toast" class="toast"></div>';
+document.getElementById('app').innerHTML=h}
 
-// ── Home ──
 function pgHome(){
-  const prog=S.completedChallenges.length,tot=DESTS.filter(d=>d.ch).length;
-  let h='<div style="padding:14px"><div style="background:rgba(245,237,216,0.05);border-radius:12px;padding:12px 14px;border:1px solid rgba(212,160,23,0.1);margin-bottom:12px"><div style="display:flex;justify-content:space-between;margin-bottom:5px"><span class="fc" style="font-size:12px;color:#D4A017">Mission Progress</span><span style="font-size:10px;font-weight:800;color:#8BC34A">'+prog+'/'+tot+'</span></div><div class="prg"><div class="pf" style="width:'+((prog/tot)*100)+'%"></div></div></div>';
-  h+='<div class="fc" style="font-size:13px;color:#D4A017;margin:12px 0 7px">\u{1F5FA}\uFE0F Mission Route</div>';
-  DESTS.forEach(function(d){
-    const ul=S.unlockedDests.includes(d.id),dn=S.completedChallenges.includes(d.id),nxt=ul&&!dn&&d.ch;
-    h+='<div class="crd'+(nxt?' act':'')+'" style="opacity:'+(ul?1:0.3)+';cursor:'+(ul?'pointer':'default')+'" onclick="'+(ul?"openDest('"+d.id+"')":'')+'">';
-    h+='<div class="dot" style="background:'+d.color+'33;'+(dn?'border:3px solid #8BC34A':'')+'">'+(ul?d.icon:'\u{1F512}')+'</div>';
-    h+='<div style="flex:1;min-width:0"><div style="font-weight:800;font-size:12px;color:'+(ul?'#F5EDD8':'rgba(245,237,216,0.25)')+'">'+(ul?d.name:'???')+'</div><div style="font-size:9px;color:rgba(245,237,216,0.3)">'+d.date+'</div></div>';
-    const tb=dn?'rgba(139,195,74,0.18)':nxt?'rgba(212,160,23,0.18)':'rgba(245,237,216,0.03)';
-    const tc=dn?'#8BC34A':nxt?'#D4A017':'rgba(245,237,216,0.2)';
-    const tt=dn?'\u2713 Done':nxt?'\u25B6 Active':!d.ch?(d.type==='start'?'HQ':d.type==='end'?'Finale':'\u2014'):'Locked';
-    h+='<div class="tg" style="background:'+tb+';color:'+tc+'">'+tt+'</div></div>';
-  });
-  return h+'</div>';
+const allDone=DESTS.filter(d=>d.ch).every(d=>S.completedChallenges.includes(d.id));
+const prog=S.completedChallenges.length,tot=DESTS.filter(d=>d.ch).length;
+let h='<div style="padding:14px">';
+if(allDone){
+const av=AV.find(a=>a.id===S.avatarId);
+h+='<div style="text-align:center;padding:20px 0;animation:fadeIn 0.6s"><div style="font-size:60px;margin-bottom:8px;animation:celebrate 2s infinite">\u{1F3C6}</div>';
+h+='<h1 class="fc" style="font-size:1.5rem;color:#D4A017;margin-bottom:4px">Mission Complete!</h1>';
+h+='<div style="font-size:12px;color:rgba(245,237,216,0.6);margin-bottom:16px">Congratulations, Agent '+S.agentName+'!<br>Rank: <strong style="color:#8BC34A">'+S.rank+'</strong></div>';
+if(av)h+=aI(av.id,80,'3px solid '+av.accent);
+h+='<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:16px">';
+const jc=Object.values(S.journalEntries||{}).filter(v=>v.trim().length>5).length;
+[[""+S.xp,"XP","\u2B50"],[""+S.earnedBadges.length+"/"+BADGES.length,"Badges","\u{1F3C5}"],[""+S.scavengerFound.length+"/"+SCAV.length,"Finds","\u{1F50D}"],[""+jc,"Journal","\u270F\uFE0F"],[""+Object.keys(S.drawings||{}).length,"Drawings","\u{1F3A8}"],[""+S.completedChallenges.length,"Challenges","\u{1F3AF}"]].forEach(s=>{
+h+='<div style="background:rgba(245,237,216,0.05);border-radius:10px;padding:8px 4px;text-align:center"><div style="font-size:16px">'+s[2]+'</div><div class="fc" style="font-size:1rem;color:#D4A017">'+s[0]+'</div><div style="font-size:7px;color:rgba(245,237,216,0.35);text-transform:uppercase">'+s[1]+'</div></div>'});
+h+='</div>';
+h+='<div style="margin-top:20px;background:linear-gradient(135deg,rgba(212,160,23,0.15),rgba(139,195,74,0.1));border:2px solid #D4A017;border-radius:16px;padding:18px;text-align:center">';
+h+='<div style="font-size:10px;color:rgba(245,237,216,0.4);letter-spacing:3px;text-transform:uppercase;margin-bottom:4px">Official Certificate</div>';
+h+='<div class="fc" style="font-size:1.2rem;color:#D4A017;margin-bottom:2px">\u{1F6E1}\uFE0F Grand Trail Guardian \u{1F6E1}\uFE0F</div>';
+h+='<div style="font-size:14px;font-weight:800;color:#F5EDD8;margin:8px 0">'+S.agentName+'</div>';
+h+='<div style="font-size:11px;color:rgba(245,237,216,0.6);line-height:1.5">has completed Operation Wilderness Shield,<br>protecting the wild places of the American West.<br>Joshua Tree \u2022 Grand Canyon \u2022 Sequoia</div>';
+h+='<div style="font-size:9px;color:rgba(245,237,216,0.3);margin-top:10px">Summer 2025 \u2022 Trail Guardians Program</div></div></div>';
+}else{
+h+='<div style="background:rgba(245,237,216,0.05);border-radius:12px;padding:12px 14px;border:1px solid rgba(212,160,23,0.1);margin-bottom:12px"><div style="display:flex;justify-content:space-between;margin-bottom:5px"><span class="fc" style="font-size:12px;color:#D4A017">Mission Progress</span><span style="font-size:10px;font-weight:800;color:#8BC34A">'+prog+'/'+tot+'</span></div><div class="prg"><div class="pf" style="width:'+((prog/tot)*100)+'%"></div></div></div>';
 }
+h+='<div class="fc" style="font-size:13px;color:#D4A017;margin:12px 0 7px">\u{1F5FA}\uFE0F Mission Route</div>';
+DESTS.forEach(d=>{const ul=S.unlockedDests.includes(d.id),dn=S.completedChallenges.includes(d.id),nxt=ul&&!dn&&d.ch;
+h+='<div class="crd'+(nxt?' act':'')+'" style="opacity:'+(ul?1:0.3)+';cursor:'+(ul?'pointer':'default')+'" onclick="'+(ul?"openDest('"+d.id+"')":'')+'">';
+h+='<div class="dot" style="background:'+d.color+'33;'+(dn?'border:3px solid #8BC34A':'')+'">'+(ul?d.icon:'\u{1F512}')+'</div>';
+h+='<div style="flex:1;min-width:0"><div style="font-weight:800;font-size:12px;color:'+(ul?'#F5EDD8':'rgba(245,237,216,0.25)')+'">'+(ul?d.name:'???')+'</div><div style="font-size:9px;color:rgba(245,237,216,0.3)">'+d.date+'</div></div>';
+h+='<div class="tg" style="background:'+(dn?'rgba(139,195,74,0.18)':nxt?'rgba(212,160,23,0.18)':'rgba(245,237,216,0.03)')+';color:'+(dn?'#8BC34A':nxt?'#D4A017':'rgba(245,237,216,0.2)')+'">'+(dn?'\u2713 Done':nxt?'\u25B6 Active':!d.ch?(d.type==='start'?'HQ':d.type==='end'?'Finale':'\u2014'):'Locked')+'</div></div>'});
+return h+'</div>'}
 
-// ── Destination Modal ──
-function openDest(id){
-  const d=DESTS.find(function(x){return x.id===id});if(!d)return;
-  let h='<div style="font-size:38px;text-align:center;margin-bottom:4px">'+d.icon+'</div>';
-  h+='<h2 class="fc" style="font-size:1.2rem;color:#D4A017;text-align:center;margin-bottom:1px">'+d.name+'</h2>';
-  h+='<div style="font-size:9px;color:rgba(245,237,216,0.3);text-align:center;margin-bottom:12px">'+d.date+'</div>';
-  h+='<div style="background:rgba(245,237,216,0.05);border-radius:8px;padding:9px 10px;font-size:11px;line-height:1.5;color:rgba(245,237,216,0.65);border-left:3px solid '+d.color+';margin-bottom:12px">\u{1F4CB} <strong style="color:#D4A017">Briefing:</strong> '+d.briefing+' '+sndBtn(d.briefing,22)+'</div>';
-  if(d.facts)d.facts.forEach(function(f){h+='<div style="background:rgba(245,237,216,0.03);border-radius:5px;padding:5px 7px;font-size:10px;line-height:1.35;color:rgba(245,237,216,0.55);margin-bottom:2px;border-left:2px solid rgba(212,160,23,0.12)">'+f+' '+sndBtn(f,16)+'</div>'});
-  const dn=S.completedChallenges.includes(d.id);
-  if(d.ch&&!dn){
-    h+='<div style="background:rgba(212,160,23,0.07);border-radius:10px;padding:12px;border:1px solid rgba(212,160,23,0.12);margin-top:12px">';
-    h+='<div class="fc" style="font-size:12px;color:#D4A017;margin-bottom:7px">\u{1F3AF} Unlock Challenge '+sndBtn('Unlock Challenge',20)+'</div>';
-    if(d.ch.type==="trivia"){
-      h+='<div style="font-size:11px;font-weight:700;color:#F5EDD8;margin-bottom:8px;line-height:1.35">'+d.ch.q+' '+sndBtn(d.ch.q,20)+'</div>';
-      d.ch.opts.forEach(function(o,i){h+='<button id="tr-'+d.id+'-'+i+'" onclick="handleTrivia(\''+d.id+'\','+i+','+d.ch.ans+')" style="display:block;width:100%;padding:8px 10px;margin-bottom:4px;border-radius:7px;text-align:left;font-weight:700;font-size:11px;background:rgba(245,237,216,0.06);color:rgba(245,237,216,0.6)">'+String.fromCharCode(65+i)+'. '+o+' '+sndBtn(o,16)+'</button>'});
-      h+='<div id="tr-msg-'+d.id+'" style="font-size:10px;color:#EF5350;margin-top:4px;font-weight:700;display:none">Try again!</div>';
-    }else{
-      h+='<div style="font-size:11px;font-weight:700;color:#F5EDD8;margin-bottom:5px">\u{1F3A8} '+d.ch.prompt+' '+sndBtn(d.ch.prompt,20)+'</div>';
-      h+='<canvas id="draw-canvas" width="300" height="200" style="width:100%;background:#F5EDD8;margin:8px 0"></canvas>';
-      h+='<div style="display:flex;gap:4px;margin-bottom:8px;flex-wrap:wrap">';
-      ['#1a2510','#D4603A','#2D5016','#C4713A','#9B6BAE','#4A8FA8','#E8A030','#8B3A1A'].forEach(function(c){h+='<button onclick="setColor(\'draw-canvas\',\''+c+'\')" style="width:24px;height:24px;border-radius:50%;background:'+c+';border:2px solid rgba(245,237,216,0.2)"></button>'});
-      h+='<button onclick="setSize(\'draw-canvas\',2)" style="padding:3px 8px;border-radius:6px;background:rgba(245,237,216,0.1);color:#F5EDD8;font-size:9px;font-weight:700">Fine</button>';
-      h+='<button onclick="setSize(\'draw-canvas\',6)" style="padding:3px 8px;border-radius:6px;background:rgba(245,237,216,0.1);color:#F5EDD8;font-size:9px;font-weight:700">Thick</button>';
-      h+='<button onclick="clearCanvas(\'draw-canvas\',300,200)" style="padding:3px 8px;border-radius:6px;background:rgba(245,237,216,0.1);color:#F5EDD8;font-size:9px;font-weight:700">Clear</button>';
-      h+='</div>';
-      h+='<textarea id="sketch-'+d.id+'" placeholder="Describe your drawing too..." rows="2" style="width:100%;padding:7px 8px;border-radius:6px;border:1px solid rgba(212,160,23,0.12);background:rgba(245,237,216,0.04);color:#F5EDD8;font-size:11px;resize:vertical;margin-bottom:6px"></textarea>';
-      h+='<button onclick="const ta=document.getElementById(\'sketch-'+d.id+'\');S.sketches=S.sketches||{};S.sketches[\''+d.id+'\']=ta?ta.value:\'\';saveDrawing(\''+d.id+'\');completeDest(\''+d.id+'\');closeModal();render()" style="width:100%;padding:9px;border-radius:8px;background:linear-gradient(135deg,#8BC34A,#689F38);color:#1a2510;font-weight:800;font-size:11px">Submit Drawing \u2713</button>';
-    }
-    h+='</div>';
-  }
-  if(dn){h+='<div style="background:rgba(139,195,74,0.1);border-radius:8px;padding:10px;text-align:center;font-weight:800;font-size:12px;color:#8BC34A;border:1px solid rgba(139,195,74,0.2);margin-top:12px">\u2705 Completed!'+(d.badge?'<div style="margin-top:2px;font-size:10px">\u{1F3C5} '+d.badge+' earned</div>':'')+'</div>'}
-  if(S.drawings&&S.drawings[id]){h+='<div style="margin-top:12px"><div class="fc" style="font-size:11px;color:#D4A017;margin-bottom:4px">\u{1F3A8} Your Drawing</div><img src="'+S.drawings[id]+'" style="width:100%;border-radius:8px;border:1px solid rgba(212,160,23,0.15)"></div>'}
-  showModal(h);
-}
-function handleTrivia(did,picked,correct){
-  const btn=document.getElementById('tr-'+did+'-'+picked);
-  if(picked===correct){btn.style.background='rgba(139,195,74,0.25)';btn.style.color='#8BC34A';setTimeout(function(){completeDest(did);closeModal();render()},600)}
-  else{btn.style.background='rgba(244,67,54,0.25)';btn.style.color='#EF5350';document.getElementById('tr-msg-'+did).style.display='block'}
-}
+function openDest(id){const d=DESTS.find(x=>x.id===id);if(!d)return;
+let h='<div style="font-size:38px;text-align:center;margin-bottom:4px">'+d.icon+'</div><h2 class="fc" style="font-size:1.2rem;color:#D4A017;text-align:center;margin-bottom:1px">'+d.name+'</h2><div style="font-size:9px;color:rgba(245,237,216,0.3);text-align:center;margin-bottom:12px">'+d.date+'</div>';
+h+='<div style="background:rgba(245,237,216,0.05);border-radius:8px;padding:9px 10px;font-size:11px;line-height:1.5;color:rgba(245,237,216,0.65);border-left:3px solid '+d.color+';margin-bottom:12px">\u{1F4CB} <strong style="color:#D4A017">Briefing:</strong> '+d.briefing+' '+sB(d.briefing,22)+'</div>';
+if(d.facts){h+='<div style="margin-bottom:12px"><div class="fc" style="font-size:11px;color:#8BC34A;margin-bottom:5px">\u{1F31F} Intel Report</div>';d.facts.forEach(f=>{h+='<div style="background:rgba(245,237,216,0.03);border-radius:5px;padding:5px 7px;font-size:10px;line-height:1.4;color:rgba(245,237,216,0.55);margin-bottom:3px;border-left:2px solid rgba(212,160,23,0.12)">'+f+' '+sB(f,14)+'</div>'});h+='</div>'}
+const dn=S.completedChallenges.includes(d.id);
+if(d.ch&&!dn){
+h+='<div style="background:rgba(212,160,23,0.07);border-radius:10px;padding:12px;border:1px solid rgba(212,160,23,0.12);margin-top:8px">';
+h+='<div class="fc" style="font-size:12px;color:#D4A017;margin-bottom:7px">\u{1F3AF} Unlock Challenge</div>';
+if(d.ch.brief)h+='<div style="background:rgba(245,237,216,0.05);border-radius:8px;padding:10px;font-size:11px;line-height:1.5;color:rgba(245,237,216,0.65);margin-bottom:10px;border-left:3px solid '+d.color+'">'+d.ch.brief+' '+sB(d.ch.brief,18)+'</div>';
+if(d.ch.type==="trivia"){
+h+='<div style="font-size:11px;font-weight:700;color:#F5EDD8;margin-bottom:8px;line-height:1.35">'+d.ch.q+' '+sB(d.ch.q,20)+'</div>';
+d.ch.opts.forEach((o,i)=>{h+='<button id="tr-'+d.id+'-'+i+'" onclick="handleTrivia(\''+d.id+'\','+i+','+d.ch.ans+')" style="display:block;width:100%;padding:8px 10px;margin-bottom:4px;border-radius:7px;text-align:left;font-weight:700;font-size:11px;background:rgba(245,237,216,0.06);color:rgba(245,237,216,0.6)">'+String.fromCharCode(65+i)+'. '+o+' '+sB(o,16)+'</button>'});
+h+='<div id="tr-msg-'+d.id+'" style="font-size:10px;color:#EF5350;margin-top:4px;font-weight:700;display:none">Try again!</div>';
+}else{
+h+='<div style="font-size:11px;font-weight:700;color:#F5EDD8;margin-bottom:5px">\u{1F3A8} '+d.ch.prompt+' '+sB(d.ch.prompt,20)+'</div>';
+h+='<canvas id="dc" width="300" height="200" style="width:100%;background:#F5EDD8;margin:6px 0"></canvas>';
+h+=drawTools();
+if(d.ch.writing){h+='<div style="margin-top:10px;font-size:11px;font-weight:700;color:#D4A017;margin-bottom:4px">\u270F\uFE0F Writing Prompt '+sB(d.ch.writing,18)+'</div><div style="font-size:10px;color:rgba(245,237,216,0.55);margin-bottom:6px;line-height:1.4">'+d.ch.writing+'</div>'}
+h+='<textarea id="sketch-'+d.id+'" placeholder="Describe your drawing and thoughts..." rows="3" style="width:100%;padding:7px 8px;border-radius:6px;border:1px solid rgba(212,160,23,0.12);background:rgba(245,237,216,0.04);color:#F5EDD8;font-size:11px;resize:vertical;margin-top:6px"></textarea>';
+h+='<button onclick="const ta=document.getElementById(\'sketch-'+d.id+'\');S.sketches=S.sketches||{};S.sketches[\''+d.id+'\']=ta?ta.value:\'\';saveDrawing(\''+d.id+'\');completeDest(\''+d.id+'\');closeModal();render()" style="width:100%;margin-top:8px;padding:9px;border-radius:8px;background:linear-gradient(135deg,#8BC34A,#689F38);color:#1a2510;font-weight:800;font-size:11px">Submit \u2713</button>'}
+h+='</div>'}
+if(dn)h+='<div style="background:rgba(139,195,74,0.1);border-radius:8px;padding:10px;text-align:center;font-weight:800;font-size:12px;color:#8BC34A;border:1px solid rgba(139,195,74,0.2);margin-top:12px">\u2705 Completed!'+(d.badge?'<div style="margin-top:2px;font-size:10px">\u{1F3C5} '+d.badge+'</div>':'')+'</div>';
+if(S.drawings&&S.drawings[id])h+='<div style="margin-top:12px"><div class="fc" style="font-size:11px;color:#D4A017;margin-bottom:4px">\u{1F3A8} Your Drawing</div><img src="'+S.drawings[id]+'" style="width:100%;border-radius:8px;border:1px solid rgba(212,160,23,0.15)"></div>';
+showModal(h)}
+function handleTrivia(did,p,c){const b=document.getElementById('tr-'+did+'-'+p);if(p===c){b.style.background='rgba(139,195,74,0.25)';b.style.color='#8BC34A';setTimeout(()=>{completeDest(did);closeModal();render()},600)}else{b.style.background='rgba(244,67,54,0.25)';b.style.color='#EF5350';document.getElementById('tr-msg-'+did).style.display='block'}}
 
-// ── Map ──
 function pgMap(){
-  const pts=DESTS.map(function(d){return{id:d.id,icon:d.icon,name:d.name,color:d.color,ch:d.ch,x:Math.max(30,Math.min(370,((d.lng||-118)+122)/8*340+30)),y:Math.max(20,Math.min(380,(37-(d.lat||35))/4*340+30))}});
-  // Hardcode approximate coords since DESTS don't have lat/lng in this version
-  const mp=[{x:340,y:95},{x:260,y:280},{x:175,y:295},{x:200,y:220},{x:330,y:80},{x:220,y:95},{x:338,y:210},{x:340,y:95}];
-  DESTS.forEach(function(d,i){mp[i].id=d.id;mp[i].icon=d.icon;mp[i].name=d.name;mp[i].color=d.color;mp[i].ch=d.ch});
-  let h='<div style="padding:14px"><div class="fc" style="font-size:13px;color:#D4A017;margin-bottom:8px">\u{1F4CD} Mission Map</div>';
-  h+='<div style="background:rgba(245,237,216,0.04);border-radius:12px;padding:8px;border:1px solid rgba(212,160,23,0.06)">';
-  h+='<svg viewBox="0 0 400 400" style="width:100%;height:auto"><rect width="400" height="400" fill="rgba(26,37,16,0.3)" rx="6"/>';
-  for(let i=0;i<mp.length-1;i++){const p=mp[i],n=mp[i+1],u=S.unlockedDests.includes(n.id);h+='<line x1="'+p.x+'" y1="'+p.y+'" x2="'+n.x+'" y2="'+n.y+'" stroke="'+(u?'#8BC34A':'rgba(245,237,216,0.1)')+'" stroke-width="'+(u?2:1.5)+'" stroke-dasharray="'+(u?'none':'5,3')+'" opacity="'+(u?0.7:0.25)+'"/>'}
-  mp.forEach(function(p){const u=S.unlockedDests.includes(p.id),c=S.completedChallenges.includes(p.id);
-    if(u&&!c&&p.ch)h+='<circle cx="'+p.x+'" cy="'+p.y+'" r="13" fill="none" stroke="#D4A017" stroke-width="1.5" opacity="0.3"><animate attributeName="r" values="11;18;11" dur="2s" repeatCount="indefinite"/><animate attributeName="opacity" values="0.4;0;0.4" dur="2s" repeatCount="indefinite"/></circle>';
-    h+='<circle cx="'+p.x+'" cy="'+p.y+'" r="11" fill="'+(c?'#2D5016':u?p.color+'44':'rgba(245,237,216,0.03)')+'" stroke="'+(c?'#8BC34A':u?p.color:'rgba(245,237,216,0.1)')+'" stroke-width="'+(c?2.5:1.5)+'"/>';
-    h+='<text x="'+p.x+'" y="'+(p.y+1)+'" text-anchor="middle" dominant-baseline="central" font-size="9" fill="'+(u?'#fff':'rgba(245,237,216,0.2)')+'">'+(u?p.icon:'\u{1F512}')+'</text>';
-    h+='<text x="'+p.x+'" y="'+(p.y+22)+'" text-anchor="middle" font-size="6.5" font-weight="700" fill="'+(u?'rgba(245,237,216,0.55)':'rgba(245,237,216,0.12)')+'">'+(u?p.name.split(' ')[0]:'???')+'</text>';
-  });
-  h+='</svg></div></div>';
-  return h;
-}
+let h='<div style="padding:14px"><div class="fc" style="font-size:13px;color:#D4A017;margin-bottom:4px">\u{1F4CD} Mission Map</div><div style="font-size:9px;color:rgba(245,237,216,0.35);margin-bottom:8px">Tap completed locations to see facts!</div>';
+h+='<div style="background:rgba(245,237,216,0.04);border-radius:12px;padding:8px;border:1px solid rgba(212,160,23,0.06)"><svg viewBox="0 0 400 400" style="width:100%;height:auto"><rect width="400" height="400" fill="rgba(26,37,16,0.3)" rx="6"/>';
+for(let i=0;i<MAPPOS.length-1;i++){const p=MAPPOS[i],n=MAPPOS[i+1],u=S.unlockedDests.includes(DESTS[i+1].id);h+='<line x1="'+p.x+'" y1="'+p.y+'" x2="'+n.x+'" y2="'+n.y+'" stroke="'+(u?'#8BC34A':'rgba(245,237,216,0.1)')+'" stroke-width="'+(u?2:1.5)+'" stroke-dasharray="'+(u?'none':'5,3')+'" opacity="'+(u?0.7:0.25)+'"/>'}
+MAPPOS.forEach((p,i)=>{const d=DESTS[i],u=S.unlockedDests.includes(d.id),c=S.completedChallenges.includes(d.id);
+if(u&&!c&&d.ch)h+='<circle cx="'+p.x+'" cy="'+p.y+'" r="15" fill="none" stroke="#D4A017" stroke-width="1.5" opacity="0.3"><animate attributeName="r" values="13;20;13" dur="2s" repeatCount="indefinite"/><animate attributeName="opacity" values="0.4;0;0.4" dur="2s" repeatCount="indefinite"/></circle>';
+h+='<circle cx="'+p.x+'" cy="'+p.y+'" r="'+(c?15:12)+'" fill="'+(c?'#2D5016':u?d.color+'44':'rgba(245,237,216,0.03)')+'" stroke="'+(c?'#8BC34A':u?d.color:'rgba(245,237,216,0.1)')+'" stroke-width="'+(c?2.5:1.5)+'" style="cursor:'+(c?'pointer':'default')+'" onclick="'+(c?"mapFacts('"+d.id+"')":'')+'" />';
+h+='<text x="'+p.x+'" y="'+(p.y+1)+'" text-anchor="middle" dominant-baseline="central" font-size="'+(c?11:9)+'" fill="'+(u?'#fff':'rgba(245,237,216,0.2)')+'" style="pointer-events:none">'+(u?d.icon:'\u{1F512}')+'</text>';
+h+='<text x="'+p.x+'" y="'+(p.y+26)+'" text-anchor="middle" font-size="6.5" font-weight="700" fill="'+(u?'rgba(245,237,216,0.55)':'rgba(245,237,216,0.12)')+'" style="pointer-events:none">'+(u?d.name.split(' ')[0]:'???')+'</text>'});
+return h+'</svg></div></div>'}
 
-// ── Activities ──
+function mapFacts(id){const d=DESTS.find(x=>x.id===id);if(!d?.mapfacts)return;
+let h='<div style="text-align:center;margin-bottom:10px"><div style="font-size:32px;margin-bottom:4px">'+d.icon+'</div><div class="fc" style="font-size:1.1rem;color:#D4A017">'+d.name+'</div><div style="font-size:9px;color:rgba(245,237,216,0.3)">'+d.date+'</div></div>';
+h+='<div class="fc" style="font-size:11px;color:#8BC34A;margin-bottom:6px">\u{1F31F} Did You Know?</div>';
+d.mapfacts.forEach(f=>{h+='<div style="background:rgba(245,237,216,0.05);border-radius:8px;padding:8px 10px;font-size:11px;line-height:1.4;color:rgba(245,237,216,0.7);margin-bottom:4px;border-left:3px solid '+d.color+'">'+f+' '+sB(f,16)+'</div>'});
+if(d.badge)h+='<div style="text-align:center;margin-top:10px;font-size:10px;color:#8BC34A;font-weight:700">\u{1F3C5} '+d.badge+' Earned</div>';
+showModal(h)}
+
 function pgAct(){
-  let h='<div style="padding:14px"><div class="fc" style="font-size:13px;color:#D4A017;margin-bottom:6px">\u{1F50D} Scavenger Hunt <span style="font-size:10px;font-weight:700;color:#8BC34A;margin-left:6px">'+S.scavengerFound.length+'/'+SCAV.length+'</span></div>';
-  h+='<div class="prg" style="height:6px;margin-bottom:6px"><div class="pf" style="width:'+(S.scavengerFound.length/SCAV.length*100)+'%"></div></div>';
-  SCAV.forEach(function(it){const f=S.scavengerFound.includes(it.id);
-    h+='<div class="si" style="background:'+(f?'rgba(139,195,74,0.07)':'rgba(245,237,216,0.03)')+';border:1px solid '+(f?'rgba(139,195,74,0.12)':'rgba(245,237,216,0.03)')+'" onclick="toggleScav(\''+it.id+'\')">';
-    h+='<div style="width:20px;height:20px;border-radius:50%;border:'+(f?'none':'2px solid rgba(245,237,216,0.12)')+';background:'+(f?'#2D5016':'transparent')+';display:flex;align-items:center;justify-content:center;font-size:9px;color:#8BC34A;flex-shrink:0">'+(f?'\u2713':'')+'</div>';
-    h+='<div style="flex:1"><div style="font-weight:700;font-size:10px;color:'+(f?'rgba(245,237,216,0.3)':'#F5EDD8')+';text-decoration:'+(f?'line-through':'none')+'">'+it.e+' '+it.t+' '+sndBtn(it.t,14)+'</div><div style="font-size:8px;color:rgba(245,237,216,0.2)">'+it.z+'</div></div></div>'});
-  h+='<div class="fc" style="font-size:13px;color:#D4A017;margin:14px 0 6px">\u{1F697} Car Ride Activities</div>';
-  CARACT.forEach(function(a){const has=S.carEntries&&S.carEntries[a.id];
-    h+='<div class="crd" style="cursor:pointer;background:'+(has?'rgba(139,195,74,0.07)':'rgba(245,237,216,0.04)')+';border:1px solid '+(has?'rgba(139,195,74,0.12)':'rgba(245,237,216,0.03)')+'" onclick="openCar(\''+a.id+'\')">';
-    h+='<span style="font-size:22px">'+a.icon+'</span><div style="flex:1"><div style="font-weight:800;font-size:12px;color:#F5EDD8">'+a.title+'</div><div style="font-size:9px;color:rgba(245,237,216,0.3)">'+a.type+'</div></div>';
-    h+='<div class="tg" style="background:'+(has?'rgba(139,195,74,0.12)':'rgba(212,160,23,0.1)')+';color:'+(has?'#8BC34A':'#D4A017')+'">'+(has?'\u2713':'Start \u2192')+'</div></div>'});
-  h+='<div class="fc" style="font-size:13px;color:#D4A017;margin:14px 0 6px">\u{1F3A8} Free Draw</div>';
-  h+='<div class="crd" style="cursor:pointer" onclick="openFreeDraw()"><span style="font-size:22px">\u{1F58C}\uFE0F</span><div style="flex:1"><div style="font-weight:800;font-size:12px;color:#F5EDD8">Sketchbook</div><div style="font-size:9px;color:rgba(245,237,216,0.3)">Draw anything you want!</div></div><div class="tg" style="background:rgba(212,160,23,0.1);color:#D4A017">Open</div></div>';
-  return h+'</div>';
-}
+let h='<div style="padding:14px"><div class="fc" style="font-size:13px;color:#D4A017;margin-bottom:6px">\u{1F50D} Scavenger Hunt <span style="font-size:10px;font-weight:700;color:#8BC34A;margin-left:6px">'+S.scavengerFound.length+'/'+SCAV.length+'</span></div>';
+h+='<div class="prg" style="height:6px;margin-bottom:6px"><div class="pf" style="width:'+(S.scavengerFound.length/SCAV.length*100)+'%"></div></div>';
+SCAV.forEach(it=>{const f=S.scavengerFound.includes(it.id);
+h+='<div class="si" style="background:'+(f?'rgba(139,195,74,0.07)':'rgba(245,237,216,0.03)')+';border:1px solid '+(f?'rgba(139,195,74,0.12)':'rgba(245,237,216,0.03)')+'" onclick="toggleScav(\''+it.id+'\')">';
+h+='<div style="width:20px;height:20px;border-radius:50%;border:'+(f?'none':'2px solid rgba(245,237,216,0.12)')+';background:'+(f?'#2D5016':'transparent')+';display:flex;align-items:center;justify-content:center;font-size:9px;color:#8BC34A;flex-shrink:0">'+(f?'\u2713':'')+'</div>';
+h+='<div style="flex:1"><div style="font-weight:700;font-size:10px;color:'+(f?'rgba(245,237,216,0.3)':'#F5EDD8')+';text-decoration:'+(f?'line-through':'none')+'">'+it.e+' '+it.t+'</div><div style="font-size:8px;color:rgba(245,237,216,0.2)">'+it.z+'</div></div></div>'});
+h+='<div class="fc" style="font-size:13px;color:#D4A017;margin:14px 0 6px">\u{1F697} Car Ride Activities</div>';
+CARACT.forEach(a=>{const has=S.carEntries&&S.carEntries[a.id];
+h+='<div class="crd" style="cursor:pointer;background:'+(has?'rgba(139,195,74,0.07)':'rgba(245,237,216,0.04)')+'" onclick="openCar(\''+a.id+'\')">';
+h+='<span style="font-size:22px">'+a.icon+'</span><div style="flex:1"><div style="font-weight:800;font-size:12px;color:#F5EDD8">'+a.title+'</div><div style="font-size:9px;color:rgba(245,237,216,0.3)">'+a.type+'</div></div>';
+h+='<div class="tg" style="background:'+(has?'rgba(139,195,74,0.12)':'rgba(212,160,23,0.1)')+';color:'+(has?'#8BC34A':'#D4A017')+'">'+(has?'\u2713':'Start \u2192')+'</div></div>'});
+h+='<div class="fc" style="font-size:13px;color:#D4A017;margin:14px 0 6px">\u{1F3A8} Free Draw</div>';
+h+='<div class="crd" style="cursor:pointer" onclick="openFreeDraw()"><span style="font-size:22px">\u{1F58C}\uFE0F</span><div style="flex:1"><div style="font-weight:800;font-size:12px;color:#F5EDD8">Sketchbook</div><div style="font-size:9px;color:rgba(245,237,216,0.3)">Draw anything!</div></div><div class="tg" style="background:rgba(212,160,23,0.1);color:#D4A017">Open</div></div>';
+return h+'</div>'}
 function toggleScav(id){if(!S.scavengerFound)S.scavengerFound=[];const i=S.scavengerFound.indexOf(id);if(i>=0)S.scavengerFound.splice(i,1);else{S.scavengerFound.push(id);addXP(15,"Item found!");if(S.scavengerFound.length>=10)earnBadge("b_scout10")}save();render()}
-function openCar(id){
-  const a=CARACT.find(function(x){return x.id===id});if(!a)return;
-  let h='<div style="font-size:28px;text-align:center;margin-bottom:4px">'+a.icon+'</div><h3 class="fc" style="font-size:1rem;color:#D4A017;text-align:center;margin-bottom:10px">'+a.title+'</h3>';
-  if(a.type==="trivia"){
-    a.qs.forEach(function(q,i){
-      h+='<div class="cq" data-i="'+i+'" '+(i>0?'style="display:none"':'')+'>';
-      h+='<div style="background:rgba(245,237,216,0.05);border-radius:8px;padding:10px;font-size:12px;font-weight:700;color:#F5EDD8;line-height:1.4;margin-bottom:8px;border-left:3px solid #D4A017">'+q.q+' '+sndBtn(q.q,20)+'</div>';
-      h+='<div id="ca-'+i+'" style="display:none;background:rgba(139,195,74,0.08);border-radius:8px;padding:10px;font-size:11px;color:#8BC34A;font-weight:700;border:1px solid rgba(139,195,74,0.12);margin:8px 0">\u{1F4A1} '+q.a+' '+sndBtn(q.a,18)+'</div>';
-      h+='<button id="cr-'+i+'" onclick="document.getElementById(\'ca-'+i+'\').style.display=\'block\';this.style.display=\'none\';document.getElementById(\'cn-'+i+'\').style.display=\'block\'" style="width:100%;padding:9px;border-radius:8px;background:linear-gradient(135deg,#D4A017,#B8860B);color:#1a2510;font-weight:800;font-size:11px">Reveal Answer \u{1F440}</button>';
-      if(i<a.qs.length-1)h+='<button id="cn-'+i+'" onclick="document.querySelectorAll(\'.cq\')['+i+'].style.display=\'none\';document.querySelectorAll(\'.cq\')['+(i+1)+'].style.display=\'block\'" style="display:none;width:100%;padding:9px;border-radius:8px;background:rgba(245,237,216,0.06);color:#F5EDD8;font-weight:800;font-size:11px;margin-top:4px">Next \u2192</button>';
-      else h+='<button id="cn-'+i+'" onclick="S.carEntries=S.carEntries||{};S.carEntries[\''+a.id+'\']=\'done\';save();addXP(50,\'Trivia done!\');closeModal();render()" style="display:none;width:100%;padding:9px;border-radius:8px;background:linear-gradient(135deg,#8BC34A,#689F38);color:#1a2510;font-weight:800;font-size:11px;margin-top:4px">Complete \u2713</button>';
-      h+='</div>';
-    });
-  }else{
-    h+='<div style="background:rgba(245,237,216,0.05);border-radius:8px;padding:10px;font-size:11px;color:rgba(245,237,216,0.65);line-height:1.45;margin-bottom:10px;border-left:3px solid #D4A017">'+a.prompt+' '+sndBtn(a.prompt,20)+'</div>';
-    h+='<textarea id="ct-'+a.id+'" placeholder="Write or describe here..." rows="4" style="width:100%;padding:8px 10px;border-radius:8px;border:1px solid rgba(212,160,23,0.12);background:rgba(245,237,216,0.04);color:#F5EDD8;font-size:11px;resize:vertical">'+((S.carEntries&&S.carEntries[a.id])||'')+'</textarea>';
-    h+='<button onclick="const v=document.getElementById(\'ct-'+a.id+'\').value;if(v.trim().length>5){S.carEntries=S.carEntries||{};S.carEntries[\''+a.id+'\']=v;save();addXP(40,\''+a.title+' saved!\');closeModal();render()}" style="width:100%;margin-top:6px;padding:9px;border-radius:8px;background:linear-gradient(135deg,#8BC34A,#689F38);color:#1a2510;font-weight:800;font-size:11px">Save \u2713</button>';
-  }
-  showModal(h);
-}
-function openFreeDraw(){
-  let h='<div style="text-align:center;margin-bottom:8px"><div class="fc" style="font-size:1rem;color:#D4A017">\u{1F58C}\uFE0F Sketchbook</div><div style="font-size:10px;color:rgba(245,237,216,0.4)">Draw anything from your adventure!</div></div>';
-  h+='<canvas id="draw-canvas" width="300" height="200" style="width:100%;background:#F5EDD8;margin:8px 0"></canvas>';
-  h+='<div style="display:flex;gap:4px;margin-bottom:8px;flex-wrap:wrap">';
-  ['#1a2510','#D4603A','#2D5016','#C4713A','#9B6BAE','#4A8FA8','#E8A030','#8B3A1A'].forEach(function(c){h+='<button onclick="setColor(\'draw-canvas\',\''+c+'\')" style="width:24px;height:24px;border-radius:50%;background:'+c+';border:2px solid rgba(245,237,216,0.2)"></button>'});
-  h+='<button onclick="setSize(\'draw-canvas\',2)" style="padding:3px 8px;border-radius:6px;background:rgba(245,237,216,0.1);color:#F5EDD8;font-size:9px;font-weight:700">Fine</button>';
-  h+='<button onclick="setSize(\'draw-canvas\',6)" style="padding:3px 8px;border-radius:6px;background:rgba(245,237,216,0.1);color:#F5EDD8;font-size:9px;font-weight:700">Thick</button>';
-  h+='<button onclick="clearCanvas(\'draw-canvas\',300,200)" style="padding:3px 8px;border-radius:6px;background:rgba(245,237,216,0.1);color:#F5EDD8;font-size:9px;font-weight:700">Clear</button>';
-  h+='</div>';
-  h+='<button onclick="saveDrawing(\'free_\'+Date.now())" style="width:100%;padding:9px;border-radius:8px;background:linear-gradient(135deg,#8BC34A,#689F38);color:#1a2510;font-weight:800;font-size:11px">Save Drawing \u2713</button>';
-  showModal(h);
-}
+function openCar(id){const a=CARACT.find(x=>x.id===id);if(!a)return;
+let h='<div style="font-size:28px;text-align:center;margin-bottom:4px">'+a.icon+'</div><h3 class="fc" style="font-size:1rem;color:#D4A017;text-align:center;margin-bottom:10px">'+a.title+'</h3>';
+if(a.type==="trivia"){a.qs.forEach((q,i)=>{
+h+='<div class="cq" '+(i>0?'style="display:none"':'')+'><div style="background:rgba(245,237,216,0.05);border-radius:8px;padding:10px;font-size:12px;font-weight:700;color:#F5EDD8;line-height:1.4;margin-bottom:8px;border-left:3px solid #D4A017">'+q.q+' '+sB(q.q,20)+'</div>';
+h+='<div id="ca-'+i+'" style="display:none;background:rgba(139,195,74,0.08);border-radius:8px;padding:10px;font-size:11px;color:#8BC34A;font-weight:700;border:1px solid rgba(139,195,74,0.12);margin:8px 0">\u{1F4A1} '+q.a+' '+sB(q.a,18)+'</div>';
+h+='<button id="cr-'+i+'" onclick="document.getElementById(\'ca-'+i+'\').style.display=\'block\';this.style.display=\'none\';document.getElementById(\'cn-'+i+'\').style.display=\'block\'" style="width:100%;padding:9px;border-radius:8px;background:linear-gradient(135deg,#D4A017,#B8860B);color:#1a2510;font-weight:800;font-size:11px">Reveal Answer \u{1F440}</button>';
+if(i<a.qs.length-1)h+='<button id="cn-'+i+'" onclick="document.querySelectorAll(\'.cq\')['+i+'].style.display=\'none\';document.querySelectorAll(\'.cq\')['+(i+1)+'].style.display=\'block\'" style="display:none;width:100%;padding:9px;border-radius:8px;background:rgba(245,237,216,0.06);color:#F5EDD8;font-weight:800;font-size:11px;margin-top:4px">Next \u2192</button>';
+else h+='<button id="cn-'+i+'" onclick="S.carEntries=S.carEntries||{};S.carEntries[\''+a.id+'\']=\'done\';save();addXP(50,\'Trivia done!\');closeModal();render()" style="display:none;width:100%;padding:9px;border-radius:8px;background:linear-gradient(135deg,#8BC34A,#689F38);color:#1a2510;font-weight:800;font-size:11px;margin-top:4px">Complete \u2713</button>';
+h+='</div>'})}else{
+h+='<div style="background:rgba(245,237,216,0.05);border-radius:8px;padding:10px;font-size:11px;color:rgba(245,237,216,0.65);line-height:1.45;margin-bottom:10px;border-left:3px solid #D4A017">'+a.prompt+' '+sB(a.prompt,20)+'</div>';
+h+='<textarea id="ct-'+a.id+'" placeholder="Write here..." rows="4" style="width:100%;padding:8px 10px;border-radius:8px;border:1px solid rgba(212,160,23,0.12);background:rgba(245,237,216,0.04);color:#F5EDD8;font-size:11px;resize:vertical">'+((S.carEntries&&S.carEntries[a.id])||'')+'</textarea>';
+h+='<button onclick="const v=document.getElementById(\'ct-'+a.id+'\').value;if(v.trim().length>5){S.carEntries=S.carEntries||{};S.carEntries[\''+a.id+'\']=v;save();addXP(40,\'Saved!\');closeModal();render()}" style="width:100%;margin-top:6px;padding:9px;border-radius:8px;background:linear-gradient(135deg,#8BC34A,#689F38);color:#1a2510;font-weight:800;font-size:11px">Save \u2713</button>'}
+showModal(h)}
+function openFreeDraw(){let h='<div style="text-align:center;margin-bottom:8px"><div class="fc" style="font-size:1rem;color:#D4A017">\u{1F58C}\uFE0F Sketchbook</div></div><canvas id="dc" width="300" height="200" style="width:100%;background:#F5EDD8;margin:6px 0"></canvas>'+drawTools()+'<button onclick="saveDrawing(\'free_\'+Date.now());closeModal();render()" style="width:100%;padding:9px;border-radius:8px;background:linear-gradient(135deg,#8BC34A,#689F38);color:#1a2510;font-weight:800;font-size:11px;margin-top:6px">Save \u2713</button>';showModal(h)}
 
-// ── Journal ──
-function pgJournal(){
-  const ul=Object.entries(JP).filter(function(e){return S.unlockedDests.includes(e[0])});
-  let h='<div style="padding:14px"><div class="fc" style="font-size:13px;color:#D4A017;margin-bottom:8px">\u270F\uFE0F Field Journal</div>';
-  if(!ul.length)h+='<div style="text-align:center;padding:26px;color:rgba(245,237,216,0.2);font-size:12px">Journals unlock as you visit locations!</div>';
-  ul.forEach(function(entry){
-    const did=entry[0],prompts=entry[1],d=DESTS.find(function(x){return x.id===did});
-    h+='<div style="background:rgba(245,237,216,0.04);border-radius:12px;padding:12px;margin-bottom:10px;border:1px solid rgba(245,237,216,0.04)">';
-    h+='<div style="display:flex;align-items:center;gap:7px;margin-bottom:8px"><span style="font-size:20px">'+(d?.icon||'')+'</span><div class="fc" style="font-size:12px;color:#F5EDD8">'+(d?.name||'')+'</div></div>';
-    prompts.forEach(function(pr,pi){
-      const k=did+'-'+pi,v=(S.journalEntries&&S.journalEntries[k])||'';
-      h+='<div style="margin-bottom:7px"><div style="font-size:10px;font-weight:800;color:#D4A017;margin-bottom:2px">'+pr+' '+sndBtn(pr,16)+'</div>';
-      h+='<textarea id="j-'+k+'" oninput="S.journalEntries=S.journalEntries||{};S.journalEntries[\''+k+'\']=this.value" placeholder="Write here..." rows="2" style="width:100%;padding:6px 8px;border-radius:5px;border:1px solid rgba(212,160,23,0.08);background:rgba(245,237,216,0.03);color:#F5EDD8;font-size:11px;resize:vertical">'+v+'</textarea></div>';
-    });
-    h+='<button onclick="save();addXP(20,\'Journal saved!\');const jc=Object.values(S.journalEntries||{}).filter(function(v){return v.trim().length>10}).length;if(jc>=5)earnBadge(\'b_journal5\')" style="background:rgba(212,160,23,0.1);color:#D4A017;border:1px solid rgba(212,160,23,0.12);border-radius:5px;padding:5px 12px;font-weight:700;font-size:10px">Save \u2713</button></div>';
-  });
-  return h+'</div>';
-}
+function pgJournal(){const ul=Object.entries(JP).filter(e=>S.unlockedDests.includes(e[0]));
+let h='<div style="padding:14px"><div class="fc" style="font-size:13px;color:#D4A017;margin-bottom:8px">\u270F\uFE0F Field Journal</div>';
+if(!ul.length)h+='<div style="text-align:center;padding:26px;color:rgba(245,237,216,0.2);font-size:12px">Journals unlock as you visit locations!</div>';
+ul.forEach(([did,prompts])=>{const d=DESTS.find(x=>x.id===did);
+h+='<div style="background:rgba(245,237,216,0.04);border-radius:12px;padding:12px;margin-bottom:10px;border:1px solid rgba(245,237,216,0.04)"><div style="display:flex;align-items:center;gap:7px;margin-bottom:8px"><span style="font-size:20px">'+(d?.icon||'')+'</span><div class="fc" style="font-size:12px;color:#F5EDD8">'+(d?.name||'')+'</div></div>';
+prompts.forEach((pr,pi)=>{const k=did+'-'+pi,v=(S.journalEntries&&S.journalEntries[k])||'';
+h+='<div style="margin-bottom:7px"><div style="font-size:10px;font-weight:800;color:#D4A017;margin-bottom:2px">'+pr+' '+sB(pr,16)+'</div>';
+h+='<textarea id="j-'+k+'" oninput="S.journalEntries=S.journalEntries||{};S.journalEntries[\''+k+'\']=this.value" placeholder="Write here..." rows="2" style="width:100%;padding:6px 8px;border-radius:5px;border:1px solid rgba(212,160,23,0.08);background:rgba(245,237,216,0.03);color:#F5EDD8;font-size:11px;resize:vertical">'+v+'</textarea></div>'});
+h+='<button onclick="save();addXP(20,\'Journal saved!\');if(Object.values(S.journalEntries||{}).filter(v=>v.trim().length>10).length>=5)earnBadge(\'b_journal5\')" style="background:rgba(212,160,23,0.1);color:#D4A017;border:1px solid rgba(212,160,23,0.12);border-radius:5px;padding:5px 12px;font-weight:700;font-size:10px">Save \u2713</button></div>'});
+return h+'</div>'}
 
-// ── Guardian Lodge ──
-function pgLodge(){
-  let h='<div style="padding:14px"><div class="fc" style="font-size:13px;color:#D4A017;margin-bottom:4px">\u{1F3E0} Guardian Lodge</div>';
-  h+='<div style="font-size:10px;color:rgba(245,237,216,0.4);margin-bottom:14px">Meet all the Trail Guardians and learn their stories.</div>';
-  AV.forEach(function(a){
-    const mine=a.id===S.avatarId;
-    h+='<div onclick="openGuardian(\''+a.id+'\')" style="background:'+(mine?a.color+'22':'rgba(245,237,216,0.05)')+';border-radius:14px;padding:14px;margin-bottom:8px;display:flex;align-items:center;gap:12px;cursor:pointer;border:'+(mine?'2px solid '+a.accent:'1px solid rgba(245,237,216,0.05)')+';">';
-    h+=avImg(a.id,56,'3px solid '+(mine?a.accent:a.color+'66'));
-    h+='<div style="flex:1"><div style="font-weight:800;font-size:13px;color:'+(mine?a.accent:'#F5EDD8')+'">'+a.name+(mine?' \u2B50':'')+'</div>';
-    h+='<div style="font-size:9px;color:rgba(245,237,216,0.4)">'+a.title+'</div>';
-    h+='<div style="font-size:9px;color:'+a.accent+';margin-top:2px">'+a.personality+'</div></div></div>';
-  });
-  return h+'</div>';
-}
-function openGuardian(id){
-  const a=AV.find(function(x){return x.id===id});if(!a)return;
-  const mine=a.id===S.avatarId;
-  let h='<div style="text-align:center;margin-bottom:12px">'+avImg(a.id,110,'4px solid '+a.accent);
-  if(mine)h+='<div style="font-size:10px;color:#D4A017;font-weight:800;margin-top:4px">\u2B50 Your Guardian</div>';
-  h+='</div>';
-  h+='<h2 class="fc" style="font-size:1.4rem;color:'+a.accent+';text-align:center;margin-bottom:2px">'+a.name+'</h2>';
-  h+='<div style="font-size:10px;color:rgba(245,237,216,0.4);text-align:center;letter-spacing:2px;text-transform:uppercase;margin-bottom:5px">'+a.title+'</div>';
-  h+='<div style="font-size:12px;font-weight:700;color:'+a.accent+';text-align:center;margin-bottom:14px">'+a.personality+'</div>';
-  h+='<div style="background:rgba(245,237,216,0.06);border-radius:12px;padding:12px 14px;border:1px solid '+a.color+'44;margin-bottom:12px;font-size:13px;line-height:1.6;color:rgba(245,237,216,0.75)">'+a.backstory+' <div style="margin-top:5px;text-align:right">'+sndBtn(a.backstory,26)+'</div></div>';
-  h+='<div style="background:'+a.color+'22;border-radius:10px;padding:10px 14px;margin-bottom:10px;border:1px solid '+a.color+'33"><div style="font-size:10px;color:rgba(245,237,216,0.4);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:3px">Special Power</div><div style="font-weight:800;font-size:13px;color:'+a.accent+'">'+a.power+'</div></div>';
-  h+='<div style="background:'+a.color+'22;border-radius:10px;padding:10px 14px;margin-bottom:10px;border:1px solid '+a.color+'33"><div style="font-size:10px;color:rgba(245,237,216,0.4);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:3px">The Guardian Way</div><div style="font-size:12px;color:rgba(245,237,216,0.75);line-height:1.5;font-style:italic">'+a.guardian_way+' '+sndBtn(a.guardian_way,20)+'</div></div>';
-  h+='<div style="font-size:13px;font-style:italic;color:'+a.accent+';font-weight:700;text-align:center;margin-top:12px">\u201C'+a.catchphrase+'\u201D</div>';
-  showModal(h);
-}
+function pgLodge(){let h='<div style="padding:14px"><div class="fc" style="font-size:13px;color:#D4A017;margin-bottom:4px">\u{1F3E0} Guardian Lodge</div><div style="font-size:10px;color:rgba(245,237,216,0.4);margin-bottom:14px">Meet all the Trail Guardians and learn their stories.</div>';
+AV.forEach(a=>{const mine=a.id===S.avatarId;
+h+='<div onclick="openGuardian(\''+a.id+'\')" style="background:'+(mine?a.color+'22':'rgba(245,237,216,0.05)')+';border-radius:14px;padding:14px;margin-bottom:8px;display:flex;align-items:center;gap:12px;cursor:pointer;border:'+(mine?'2px solid '+a.accent:'1px solid rgba(245,237,216,0.05)')+'">';
+h+=aI(a.id,56,'3px solid '+(mine?a.accent:a.color+'66'));
+h+='<div style="flex:1"><div style="font-weight:800;font-size:13px;color:'+(mine?a.accent:'#F5EDD8')+'">'+a.name+(mine?' \u2B50':'')+'</div><div style="font-size:9px;color:rgba(245,237,216,0.4)">'+a.title+'</div><div style="font-size:9px;color:'+a.accent+';margin-top:2px">'+a.personality+'</div></div></div>'});
+return h+'</div>'}
+function openGuardian(id){const a=AV.find(x=>x.id===id);if(!a)return;const mine=a.id===S.avatarId;
+let h='<div style="text-align:center;margin-bottom:12px">'+aI(a.id,110,'4px solid '+a.accent)+(mine?'<div style="font-size:10px;color:#D4A017;font-weight:800;margin-top:4px">\u2B50 Your Guardian</div>':'')+'</div>';
+h+='<h2 class="fc" style="font-size:1.4rem;color:'+a.accent+';text-align:center;margin-bottom:2px">'+a.name+'</h2>';
+h+='<div style="font-size:10px;color:rgba(245,237,216,0.4);text-align:center;letter-spacing:2px;text-transform:uppercase;margin-bottom:5px">'+a.title+'</div>';
+h+='<div style="font-size:12px;font-weight:700;color:'+a.accent+';text-align:center;margin-bottom:14px">'+a.personality+'</div>';
+h+='<div style="background:rgba(245,237,216,0.06);border-radius:12px;padding:12px 14px;border:1px solid '+a.color+'44;margin-bottom:12px;font-size:13px;line-height:1.6;color:rgba(245,237,216,0.75)">'+a.backstory+' <div style="margin-top:5px;text-align:right">'+sB(a.backstory,26)+'</div></div>';
+h+='<div style="background:'+a.color+'22;border-radius:10px;padding:10px 14px;margin-bottom:10px;border:1px solid '+a.color+'33"><div style="font-size:10px;color:rgba(245,237,216,0.4);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:3px">Special Power</div><div style="font-weight:800;font-size:13px;color:'+a.accent+'">'+a.power+'</div></div>';
+h+='<div style="background:'+a.color+'22;border-radius:10px;padding:10px 14px;margin-bottom:10px;border:1px solid '+a.color+'33"><div style="font-size:10px;color:rgba(245,237,216,0.4);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:3px">The Guardian Way</div><div style="font-size:12px;color:rgba(245,237,216,0.75);line-height:1.5;font-style:italic">'+a.guardian_way+' '+sB(a.guardian_way,20)+'</div></div>';
+h+='<div style="font-size:13px;font-style:italic;color:'+a.accent+';font-weight:700;text-align:center;margin-top:12px">\u201C'+a.catchphrase+'\u201D</div>';
+showModal(h)}
 
-// ── Badges ──
-function pgBadges(){
-  let h='<div style="padding:14px"><div class="fc" style="font-size:13px;color:#D4A017;margin-bottom:2px">\u2B50 Badges</div>';
-  h+='<div style="font-size:10px;color:rgba(245,237,216,0.3);margin-bottom:12px">'+S.earnedBadges.length+'/'+BADGES.length+'</div>';
-  h+='<div class="bgrid">';
-  BADGES.forEach(function(b){const earned=S.earnedBadges.includes(b.id);
-    h+='<div style="background:'+(earned?'rgba(212,160,23,0.07)':'rgba(245,237,216,0.02)')+';border-radius:10px;padding:10px 5px;text-align:center;border:'+(earned?'2px solid rgba(212,160,23,0.2)':'1px solid rgba(245,237,216,0.03)')+';opacity:'+(earned?1:0.28)+';filter:'+(earned?'none':'grayscale(1)')+'">';
-    h+='<div style="font-size:26px;margin-bottom:3px">'+b.e+'</div><div style="font-weight:800;font-size:8px;color:#F5EDD8;line-height:1.2">'+b.name+'</div><div style="font-size:7px;color:rgba(245,237,216,0.3);margin-top:1px">'+b.desc+'</div></div>'});
-  h+='</div>';
-  h+='<div style="background:rgba(245,237,216,0.04);border-radius:12px;padding:14px;border:1px solid rgba(212,160,23,0.06);text-align:center">';
-  h+='<div class="fc" style="font-size:1.5rem;color:#D4A017">'+S.xp+' XP</div>';
-  h+='<div style="font-size:10px;color:#8BC34A;font-weight:800;margin-top:2px">'+S.rank+'</div>';
-  h+='<div class="prg" style="height:5px;margin-top:6px"><div class="pf" style="width:'+Math.min(100,(S.xp/1000)*100)+'%"></div></div></div></div>';
-  return h;
-}
+function pgBadges(){let h='<div style="padding:14px"><div class="fc" style="font-size:13px;color:#D4A017;margin-bottom:2px">\u2B50 Badges</div><div style="font-size:10px;color:rgba(245,237,216,0.3);margin-bottom:12px">'+S.earnedBadges.length+'/'+BADGES.length+'</div><div class="bgrid">';
+BADGES.forEach(b=>{const e=S.earnedBadges.includes(b.id);h+='<div style="background:'+(e?'rgba(212,160,23,0.07)':'rgba(245,237,216,0.02)')+';border-radius:10px;padding:10px 5px;text-align:center;border:'+(e?'2px solid rgba(212,160,23,0.2)':'1px solid rgba(245,237,216,0.03)')+';opacity:'+(e?1:0.28)+';filter:'+(e?'none':'grayscale(1)')+'"><div style="font-size:26px;margin-bottom:3px">'+b.e+'</div><div style="font-weight:800;font-size:8px;color:#F5EDD8;line-height:1.2">'+b.name+'</div><div style="font-size:7px;color:rgba(245,237,216,0.3);margin-top:1px">'+b.desc+'</div></div>'});
+h+='</div><div style="background:rgba(245,237,216,0.04);border-radius:12px;padding:14px;border:1px solid rgba(212,160,23,0.06);text-align:center"><div class="fc" style="font-size:1.5rem;color:#D4A017">'+S.xp+' XP</div><div style="font-size:10px;color:#8BC34A;font-weight:800;margin-top:2px">'+S.rank+'</div><div class="prg" style="height:5px;margin-top:6px"><div class="pf" style="width:'+Math.min(100,(S.xp/1000)*100)+'%"></div></div></div></div>';return h}
 
-// ── Scrapbook ──
-function pgScrap(){
-  const jc=Object.values(S.journalEntries||{}).filter(function(v){return v.trim().length>5}).length;
-  const dc=Object.keys(S.drawings||{}).length;
-  let h='<div style="padding:14px"><div class="fc" style="font-size:13px;color:#D4A017;margin-bottom:2px">\u{1F4F8} Scrapbook</div>';
-  h+='<div style="font-size:10px;color:rgba(245,237,216,0.4);margin-bottom:12px;line-height:1.35">Export your adventure to share!</div>';
-  h+='<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:14px">';
-  [["\u{1F4CD}",S.completedChallenges.length,"Dests"],["\u2B50",S.earnedBadges.length,"Badges"],["\u{1F50D}",S.scavengerFound.length,"Scavenger"],["\u270F\uFE0F",jc,"Journal"],["\u{1F3A8}",dc,"Drawings"],["\u{1F697}",Object.keys(S.carEntries||{}).length,"Activities"]].forEach(function(s){
-    h+='<div style="background:rgba(245,237,216,0.03);border-radius:8px;padding:7px 5px;text-align:center"><div style="font-size:14px">'+s[0]+'</div><div class="fc" style="font-size:1rem;color:#D4A017">'+s[1]+'</div><div style="font-size:7px;color:rgba(245,237,216,0.3);text-transform:uppercase">'+s[2]+'</div></div>'});
-  h+='</div>';
-  // Show saved drawings
-  if(dc>0){
-    h+='<div class="fc" style="font-size:11px;color:#D4A017;margin-bottom:6px">\u{1F3A8} Your Drawings</div>';
-    h+='<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:14px">';
-    Object.entries(S.drawings).forEach(function(e){h+='<img src="'+e[1]+'" style="width:100%;border-radius:8px;border:1px solid rgba(212,160,23,0.15)">'});
-    h+='</div>';
-  }
-  h+='<button onclick="copyReport()" id="cpb" style="width:100%;padding:10px;border-radius:10px;margin-bottom:5px;background:linear-gradient(135deg,#D4A017,#B8860B);color:#1a2510;font-weight:800;font-size:12px">\u{1F4CB} Copy Report</button>';
-  h+='<button onclick="dlJSON()" style="width:100%;padding:10px;border-radius:10px;margin-bottom:5px;background:rgba(245,237,216,0.05);color:#F5EDD8;border:1px solid rgba(245,237,216,0.08);font-weight:800;font-size:12px">\u{1F4BE} Download JSON</button>';
-  h+='<button onclick="if(confirm(\'Reset ALL progress?\')){localStorage.removeItem(\''+SK+'\');location.reload()}" style="width:100%;padding:8px;margin-top:12px;background:none;border:1px solid rgba(244,67,54,0.2);color:rgba(244,67,54,0.45);border-radius:6px;font-size:9px;font-weight:700">Reset All Progress</button></div>';
-  return h;
-}
-function copyReport(){let t='\n==== TRAIL GUARDIANS REPORT ====\nAgent: '+S.agentName+'\nRank: '+S.rank+' | XP: '+S.xp+'\n';t+='Badges: '+S.earnedBadges.map(function(id){const b=BADGES.find(function(x){return x.id===id});return b?b.name:id}).join(', ')+'\n';t+='Scavenger: '+S.scavengerFound.length+'/'+SCAV.length+'\n';Object.entries(S.journalEntries||{}).forEach(function(e){if(e[1].trim())t+='['+e[0]+'] '+e[1]+'\n'});navigator.clipboard.writeText(t).then(function(){const b=document.getElementById('cpb');b.textContent='\u2713 Copied!';b.style.background='rgba(139,195,74,0.12)';b.style.color='#8BC34A';setTimeout(function(){b.textContent='\u{1F4CB} Copy Report';b.style.background='linear-gradient(135deg,#D4A017,#B8860B)';b.style.color='#1a2510'},2000)})}
-function dlJSON(){const blob=new Blob([JSON.stringify({agent:S.agentName,rank:S.rank,xp:S.xp,badges:S.earnedBadges,journal:S.journalEntries,sketches:S.sketches,drawings:Object.keys(S.drawings||{}),scavenger:S.scavengerFound,activities:S.carEntries},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='trail-guardians-'+(S.agentName||'report')+'.json';a.click()}
+function pgScrap(){const jc=Object.values(S.journalEntries||{}).filter(v=>v.trim().length>5).length,dc=Object.keys(S.drawings||{}).length;
+let h='<div style="padding:14px"><div class="fc" style="font-size:13px;color:#D4A017;margin-bottom:2px">\u{1F4F8} Scrapbook</div><div style="font-size:10px;color:rgba(245,237,216,0.4);margin-bottom:12px">Export your adventure!</div>';
+h+='<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:14px">';
+[["\u{1F4CD}",S.completedChallenges.length,"Dests"],["\u2B50",S.earnedBadges.length,"Badges"],["\u{1F50D}",S.scavengerFound.length,"Finds"],["\u270F\uFE0F",jc,"Journal"],["\u{1F3A8}",dc,"Drawings"],["\u{1F697}",Object.keys(S.carEntries||{}).length,"Activities"]].forEach(s=>{h+='<div style="background:rgba(245,237,216,0.03);border-radius:8px;padding:7px 5px;text-align:center"><div style="font-size:14px">'+s[0]+'</div><div class="fc" style="font-size:1rem;color:#D4A017">'+s[1]+'</div><div style="font-size:7px;color:rgba(245,237,216,0.3);text-transform:uppercase">'+s[2]+'</div></div>'});
+h+='</div>';
+if(dc>0){h+='<div class="fc" style="font-size:11px;color:#D4A017;margin-bottom:6px">\u{1F3A8} Drawings</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:14px">';Object.values(S.drawings).forEach(v=>{h+='<img src="'+v+'" style="width:100%;border-radius:8px;border:1px solid rgba(212,160,23,0.15)">'});h+='</div>'}
+h+='<button onclick="copyReport()" id="cpb" style="width:100%;padding:10px;border-radius:10px;margin-bottom:5px;background:linear-gradient(135deg,#D4A017,#B8860B);color:#1a2510;font-weight:800;font-size:12px">\u{1F4CB} Copy Report</button>';
+h+='<button onclick="dlJSON()" style="width:100%;padding:10px;border-radius:10px;margin-bottom:5px;background:rgba(245,237,216,0.05);color:#F5EDD8;border:1px solid rgba(245,237,216,0.08);font-weight:800;font-size:12px">\u{1F4BE} Download JSON</button>';
+h+='<button onclick="if(confirm(\'Reset ALL progress?\')){localStorage.removeItem(\''+SK+'\');location.reload()}" style="width:100%;padding:8px;margin-top:12px;background:none;border:1px solid rgba(244,67,54,0.2);color:rgba(244,67,54,0.45);border-radius:6px;font-size:9px;font-weight:700">Reset All Progress</button></div>';return h}
+function copyReport(){let t='\n==== TRAIL GUARDIANS REPORT ====\nAgent: '+S.agentName+'\nRank: '+S.rank+' | XP: '+S.xp+'\nBadges: '+S.earnedBadges.map(id=>BADGES.find(x=>x.id===id)?.name||id).join(', ')+'\nScavenger: '+S.scavengerFound.length+'/'+SCAV.length+'\n';Object.entries(S.journalEntries||{}).forEach(([k,v])=>{if(v.trim())t+='['+k+'] '+v+'\n'});navigator.clipboard.writeText(t).then(()=>{const b=document.getElementById('cpb');b.textContent='\u2713 Copied!';setTimeout(()=>{b.textContent='\u{1F4CB} Copy Report'},2000)})}
+function dlJSON(){const b=new Blob([JSON.stringify({agent:S.agentName,rank:S.rank,xp:S.xp,badges:S.earnedBadges,journal:S.journalEntries,sketches:S.sketches,drawings:Object.keys(S.drawings||{}),scavenger:S.scavengerFound,activities:S.carEntries},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='trail-guardians-'+(S.agentName||'report')+'.json';a.click()}
 
-// ── Onboarding ──
 let qi=0,qa=[],qav=null,qr=false;
+function renderOnboard(){stopSpeak();_si=0;if(!S.quizDone&&!qav){if(qi===0&&qa.length===0)renderIntro();else renderQ()}else if(qav&&!S.quizDone){if(!qr)renderPreReveal();else renderReveal()}else if(S.quizDone&&!S.started)renderLodgeIntro()}
 
-function renderOnboard(){
-  if(!S.quizDone&&!qav){if(qi===0&&qa.length===0)renderIntro();else renderQ()}
-  else if(qav&&!S.quizDone){if(!qr)renderPreReveal();else renderReveal()}
-  else if(S.quizDone&&!S.started)renderLodgeIntro();
-}
+function renderIntro(){const txt="Every Trail Guardian has an animal spirit inside them. Take this quiz to discover YOUR guardian \u2014 the animal that matches your heart!";
+let h='<div style="min-height:100vh;background:linear-gradient(180deg,#0e1609,#1a2510 40%,#2D5016 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center"><div style="display:flex;gap:6px;margin-bottom:12px">';
+AV.forEach(a=>{h+=aI(a.id,48,'2px solid '+a.color+'55')});
+h+='</div><h1 class="fc" style="font-size:1.5rem;color:#D4A017;margin-bottom:4px">Which Guardian Are You?</h1><div style="font-size:10px;color:rgba(245,237,216,0.4);letter-spacing:3px;text-transform:uppercase;margin-bottom:18px">Spirit Animal Quiz</div>';
+h+='<div style="background:rgba(245,237,216,0.06);border-radius:14px;padding:14px 16px;max-width:340px;border:1px solid rgba(212,160,23,0.12);margin-bottom:22px;font-size:14px;line-height:1.65;color:rgba(245,237,216,0.8)">'+txt+'<div style="margin-top:8px;text-align:center">'+sB(txt,32)+'<div style="font-size:9px;color:rgba(245,237,216,0.25);margin-top:3px">Tap to hear it</div></div></div>';
+h+='<button onclick="qi=0;renderQ()" style="background:linear-gradient(135deg,#D4A017,#B8860B);color:#1a2510;border:none;border-radius:14px;padding:13px 38px;font-family:\'Fredoka One\',cursive;font-size:1.1rem">Start the Quiz! \u{1F43E}</button></div>';
+document.getElementById('app').innerHTML=h}
 
-function renderIntro(){
-  const txt="Every Trail Guardian has an animal spirit inside them. Take this quiz to discover YOUR guardian \u2014 the animal that matches your heart!";
-  let h='<div style="min-height:100vh;background:linear-gradient(180deg,#0e1609,#1a2510 40%,#2D5016 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center">';
-  h+='<div style="display:flex;gap:6px;margin-bottom:12px">';
-  AV.forEach(function(a){h+=avImg(a.id,48,'2px solid '+a.color+'55')});
-  h+='</div>';
-  h+='<h1 class="fc" style="font-size:1.5rem;color:#D4A017;margin-bottom:4px">Which Guardian Are You?</h1>';
-  h+='<div style="font-size:10px;color:rgba(245,237,216,0.4);letter-spacing:3px;text-transform:uppercase;margin-bottom:18px">Spirit Animal Quiz</div>';
-  h+='<div style="background:rgba(245,237,216,0.06);border-radius:14px;padding:14px 16px;max-width:340px;border:1px solid rgba(212,160,23,0.12);margin-bottom:22px;font-size:14px;line-height:1.65;color:rgba(245,237,216,0.8)">'+txt+'<div style="margin-top:8px;text-align:center">'+sndBtn(txt,32)+'<div style="font-size:9px;color:rgba(245,237,216,0.25);margin-top:3px">Tap to hear it</div></div></div>';
-  h+='<button onclick="qi=0;renderQ()" style="background:linear-gradient(135deg,#D4A017,#B8860B);color:#1a2510;border:none;border-radius:14px;padding:13px 38px;font-family:\'Fredoka One\',cursive;font-size:1.1rem">Start the Quiz! \u{1F43E}</button></div>';
-  document.getElementById('app').innerHTML=h;
-}
+function renderQ(){const q=QUIZ[qi];
+let h='<div style="min-height:100vh;background:linear-gradient(180deg,#0e1609,#1a2510 40%,#2D5016 100%);display:flex;flex-direction:column;padding:16px 16px 32px"><div style="margin-bottom:14px"><div style="font-size:10px;font-weight:800;color:rgba(245,237,216,0.4);letter-spacing:2px;margin-bottom:4px">Question '+(qi+1)+' of '+QUIZ.length+'</div><div class="prg" style="height:5px"><div class="pf" style="width:'+((qi+1)/QUIZ.length*100)+'%"></div></div></div>';
+h+='<div style="background:rgba(245,237,216,0.06);border-radius:14px;padding:14px 12px;margin-bottom:14px;border:1px solid rgba(212,160,23,0.1)"><div style="display:flex;align-items:flex-start;gap:5px"><div class="fc" style="font-size:1.05rem;color:#F5EDD8;line-height:1.4;flex:1">'+q.q+'</div>'+sB(q.q,32)+'</div></div><div style="display:flex;flex-direction:column;gap:7px">';
+q.opts.forEach((o,i)=>{h+='<button class="qo" id="qo-'+i+'" onclick="pickQ('+i+')" style="background:rgba(245,237,216,0.06);border:1.5px solid rgba(245,237,216,0.07)"><span style="font-size:24px;flex-shrink:0">'+o.e+'</span><span style="font-weight:800;font-size:13px;color:#F5EDD8;text-align:left;line-height:1.3;flex:1">'+o.t+'</span>'+sB(o.t,22)+'</button>'});
+h+='</div></div>';document.getElementById('app').innerHTML=h}
 
-function renderQ(){
-  const q=QUIZ[qi];
-  let h='<div style="min-height:100vh;background:linear-gradient(180deg,#0e1609,#1a2510 40%,#2D5016 100%);display:flex;flex-direction:column;padding:16px 16px 32px">';
-  h+='<div style="margin-bottom:14px"><div style="font-size:10px;font-weight:800;color:rgba(245,237,216,0.4);letter-spacing:2px;margin-bottom:4px">Question '+(qi+1)+' of '+QUIZ.length+'</div>';
-  h+='<div class="prg" style="height:5px"><div class="pf" style="width:'+((qi+1)/QUIZ.length*100)+'%"></div></div></div>';
-  h+='<div style="background:rgba(245,237,216,0.06);border-radius:14px;padding:14px 12px;margin-bottom:14px;border:1px solid rgba(212,160,23,0.1)"><div style="display:flex;align-items:flex-start;gap:5px"><div class="fc" style="font-size:1.05rem;color:#F5EDD8;line-height:1.4;flex:1">'+q.q+'</div>'+sndBtn(q.q,32)+'</div></div>';
-  h+='<div style="display:flex;flex-direction:column;gap:7px">';
-  q.opts.forEach(function(o,i){
-    h+='<button class="qo" id="qo-'+i+'" onclick="pickQ('+i+')" style="background:rgba(245,237,216,0.06);border:1.5px solid rgba(245,237,216,0.07)">';
-    h+='<span style="font-size:24px;flex-shrink:0">'+o.e+'</span><span style="font-weight:800;font-size:13px;color:#F5EDD8;text-align:left;line-height:1.3;flex:1">'+o.t+'</span>'+sndBtn(o.t,22)+'</button>';
-  });
-  h+='</div></div>';
-  document.getElementById('app').innerHTML=h;
-}
-function pickQ(i){
-  const b=document.getElementById('qo-'+i);b.style.background='linear-gradient(135deg,#D4A017,#B8860B)';b.style.border='2px solid #D4A017';b.querySelector('span:nth-child(2)').style.color='#1a2510';
-  qa.push(i);
-  setTimeout(function(){
-    if(qi<QUIZ.length-1){qi++;renderQ()}
-    else{
-      // Direct character scoring
-      const scores={};AV.forEach(function(a){scores[a.id]=0});
-      qa.forEach(function(a,idx){scores[QUIZ[idx].opts[a].av]++});
-      // Find max, break ties with combo hash
-      let maxS=-1;Object.values(scores).forEach(function(v){if(v>maxS)maxS=v});
-      const tied=AV.filter(function(a){return scores[a.id]===maxS});
-      qav=tied[qa.reduce(function(a,b){return a+b},0)%tied.length];
-      qr=false;renderPreReveal();
-    }
-  },500);
-}
+function pickQ(i){const b=document.getElementById('qo-'+i);b.style.background='linear-gradient(135deg,#D4A017,#B8860B)';b.style.border='2px solid #D4A017';b.querySelectorAll('span')[1].style.color='#1a2510';qa.push(i);
+setTimeout(()=>{if(qi<QUIZ.length-1){qi++;renderQ()}else{const sc={};AV.forEach(a=>{sc[a.id]=0});qa.forEach((a,idx)=>{sc[QUIZ[idx].opts[a].av]++});let mx=-1;Object.values(sc).forEach(v=>{if(v>mx)mx=v});const tied=AV.filter(a=>sc[a.id]===mx);qav=tied[qa.reduce((a,b)=>a+b,0)%tied.length];qr=false;renderPreReveal()}},500)}
 
-function renderPreReveal(){
-  let h='<div style="min-height:100vh;background:linear-gradient(180deg,'+qav.color+'33,#0e1609 40%,#1a2510 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;animation:fadeIn 0.5s">';
-  h+='<div style="font-size:42px;margin-bottom:10px;animation:pulse 1.5s infinite">\u{1F43E}</div>';
-  h+='<h2 class="fc" style="font-size:1.3rem;color:#D4A017;margin-bottom:10px">Your Guardian Spirit is ready...</h2>';
-  h+='<button onclick="qr=true;speak(\'Your guardian spirit is '+qav.name+'! '+qav.backstory.replace(/'/g,"\\'")+'\');renderReveal()" style="background:linear-gradient(135deg,#D4A017,#B8860B);color:#1a2510;border:none;border-radius:14px;padding:13px 36px;font-family:\'Fredoka One\',cursive;font-size:1.05rem;animation:pulse 2s infinite">Reveal My Guardian! \u2728</button></div>';
-  document.getElementById('app').innerHTML=h;
-}
+function renderPreReveal(){let h='<div style="min-height:100vh;background:linear-gradient(180deg,'+qav.color+'33,#0e1609 40%,#1a2510 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;animation:fadeIn 0.5s"><div style="font-size:42px;margin-bottom:10px;animation:pulse 1.5s infinite">\u{1F43E}</div><h2 class="fc" style="font-size:1.3rem;color:#D4A017;margin-bottom:10px">Your Guardian Spirit is ready...</h2>';
+h+='<button onclick="qr=true;renderReveal()" style="background:linear-gradient(135deg,#D4A017,#B8860B);color:#1a2510;border:none;border-radius:14px;padding:13px 36px;font-family:\'Fredoka One\',cursive;font-size:1.05rem;animation:pulse 2s infinite">Reveal My Guardian! \u2728</button></div>';
+document.getElementById('app').innerHTML=h}
 
-function renderReveal(){
-  const a=qav;
-  let h='<div style="min-height:100vh;background:linear-gradient(180deg,'+a.color+'33,#0e1609 40%,#1a2510 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;animation:fadeIn 0.6s">';
-  h+='<div style="animation:popIn 0.5s">'+avImg(a.id,130,'4px solid '+a.accent)+'</div>';
-  h+='<h1 class="fc" style="font-size:1.65rem;color:'+a.accent+';margin:12px 0 2px">'+a.name+'</h1>';
-  h+='<div style="font-size:10px;color:rgba(245,237,216,0.4);letter-spacing:2px;text-transform:uppercase;margin-bottom:5px">'+a.title+'</div>';
-  h+='<div style="font-size:12px;font-weight:700;color:'+a.accent+';margin-bottom:14px">'+a.personality+'</div>';
-  h+='<div style="background:rgba(245,237,216,0.06);border-radius:12px;padding:12px 14px;max-width:340px;border:1px solid '+a.color+'44;margin-bottom:14px;font-size:13px;line-height:1.6;color:rgba(245,237,216,0.75);text-align:left">'+a.backstory+'<div style="margin-top:5px;text-align:right">'+sndBtn(a.backstory,26)+'</div></div>';
-  h+='<div style="background:'+a.color+'22;border-radius:10px;padding:10px 14px;margin-bottom:10px;border:1px solid '+a.color+'33;max-width:340px;width:100%"><div style="font-size:10px;color:rgba(245,237,216,0.4);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:3px">Special Power</div><div style="font-weight:800;font-size:13px;color:'+a.accent+'">'+a.power+'</div></div>';
-  h+='<div style="background:'+a.color+'22;border-radius:10px;padding:10px 14px;margin-bottom:12px;border:1px solid '+a.color+'33;max-width:340px;width:100%"><div style="font-size:10px;color:rgba(245,237,216,0.4);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:3px">The Guardian Way</div><div style="font-size:12px;color:rgba(245,237,216,0.75);line-height:1.5;font-style:italic">'+a.guardian_way+' '+sndBtn(a.guardian_way,20)+'</div></div>';
-  h+='<div style="font-size:13px;font-style:italic;color:'+a.accent+';font-weight:700;margin-bottom:18px">\u201C'+a.catchphrase+'\u201D</div>';
-  h+='<button onclick="S.avatarId=\''+a.id+'\';S.quizDone=true;save();renderLodgeIntro()" style="background:linear-gradient(135deg,'+a.color+','+a.accent+');color:#1a2510;border:none;border-radius:14px;padding:13px 34px;font-family:\'Fredoka One\',cursive;font-size:1rem">Meet the Team \u2192</button></div>';
-  document.getElementById('app').innerHTML=h;
-}
+function renderReveal(){const a=qav;
+let h='<div style="min-height:100vh;background:linear-gradient(180deg,'+a.color+'33,#0e1609 40%,#1a2510 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;animation:fadeIn 0.6s">';
+h+='<div style="animation:popIn 0.5s">'+aI(a.id,130,'4px solid '+a.accent)+'</div>';
+h+='<h1 class="fc" style="font-size:1.65rem;color:'+a.accent+';margin:12px 0 2px">'+a.name+'</h1>';
+h+='<div style="font-size:10px;color:rgba(245,237,216,0.4);letter-spacing:2px;text-transform:uppercase;margin-bottom:5px">'+a.title+'</div>';
+h+='<div style="font-size:12px;font-weight:700;color:'+a.accent+';margin-bottom:14px">'+a.personality+'</div>';
+h+='<div style="background:rgba(245,237,216,0.06);border-radius:12px;padding:12px 14px;max-width:340px;border:1px solid '+a.color+'44;margin-bottom:14px;font-size:13px;line-height:1.6;color:rgba(245,237,216,0.75);text-align:left">'+a.backstory+'<div style="margin-top:5px;text-align:right">'+sB(a.backstory,26)+'</div></div>';
+h+='<div style="background:'+a.color+'22;border-radius:10px;padding:10px 14px;margin-bottom:10px;border:1px solid '+a.color+'33;max-width:340px;width:100%"><div style="font-size:10px;color:rgba(245,237,216,0.4);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:3px">Special Power</div><div style="font-weight:800;font-size:13px;color:'+a.accent+'">'+a.power+'</div></div>';
+h+='<div style="background:'+a.color+'22;border-radius:10px;padding:10px 14px;margin-bottom:12px;border:1px solid '+a.color+'33;max-width:340px;width:100%"><div style="font-size:10px;color:rgba(245,237,216,0.4);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:3px">The Guardian Way</div><div style="font-size:12px;color:rgba(245,237,216,0.75);line-height:1.5;font-style:italic">'+a.guardian_way+'</div></div>';
+h+='<div style="font-size:13px;font-style:italic;color:'+a.accent+';font-weight:700;margin-bottom:18px">\u201C'+a.catchphrase+'\u201D</div>';
+h+='<button onclick="S.avatarId=\''+a.id+'\';S.quizDone=true;save();renderLodgeIntro()" style="background:linear-gradient(135deg,'+a.color+','+a.accent+');color:#1a2510;border:none;border-radius:14px;padding:13px 34px;font-family:\'Fredoka One\',cursive;font-size:1rem">Meet the Team \u2192</button></div>';
+document.getElementById('app').innerHTML=h}
 
-function renderLodgeIntro(){
-  const myAv=qav||AV.find(function(a){return a.id===S.avatarId});
-  let h='<div style="min-height:100vh;background:linear-gradient(180deg,#0e1609,#1a2510 40%,#2D5016 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center">';
-  h+='<div class="fc" style="font-size:1.2rem;color:#D4A017;margin-bottom:4px">\u{1F3E0} Guardian Lodge</div>';
-  h+='<div style="font-size:12px;color:rgba(245,237,216,0.6);margin-bottom:16px;max-width:300px;line-height:1.5">You are '+myAv?.name+'! But every guardian works as a team. Tap each one to meet your teammates! '+sndBtn("You are "+myAv?.name+". But every guardian works as a team. Tap each one to meet your teammates!",24)+'</div>';
-  h+='<div style="display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap;justify-content:center">';
-  AV.forEach(function(a){const mine=a.id===S.avatarId;h+='<div onclick="openGuardian(\''+a.id+'\')" style="text-align:center;cursor:pointer;transition:transform 0.15s" ontouchstart="this.style.transform=\'scale(0.95)\'" ontouchend="this.style.transform=\'scale(1)\'">'+avImg(a.id,70,'3px solid '+(mine?a.accent:a.color+'66'))+'<div style="font-size:9px;font-weight:800;color:'+(mine?a.accent:'rgba(245,237,216,0.5)')+';margin-top:4px">'+a.name.split(' ')[0]+(mine?' \u2B50':'')+'</div></div>'});
-  h+='</div>';
-  h+='<button onclick="renderName()" style="background:linear-gradient(135deg,#D4A017,#B8860B);color:#1a2510;border:none;border-radius:14px;padding:13px 34px;font-family:\'Fredoka One\',cursive;font-size:1rem;margin-top:10px">Continue to Mission \u2192</button></div>';
-  document.getElementById('app').innerHTML=h;
-}
+function renderLodgeIntro(){const my=qav||AV.find(a=>a.id===S.avatarId);
+let h='<div style="min-height:100vh;background:linear-gradient(180deg,#0e1609,#1a2510 40%,#2D5016 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center">';
+h+='<div class="fc" style="font-size:1.2rem;color:#D4A017;margin-bottom:4px">\u{1F3E0} Guardian Lodge</div>';
+h+='<div style="font-size:12px;color:rgba(245,237,216,0.6);margin-bottom:16px;max-width:300px;line-height:1.5">You are '+my?.name+'! But every guardian works as a team. Tap each one to meet your teammates!</div>';
+h+='<div style="display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap;justify-content:center">';
+AV.forEach(a=>{const mine=a.id===S.avatarId;h+='<div onclick="openGuardian(\''+a.id+'\')" style="text-align:center;cursor:pointer">'+aI(a.id,70,'3px solid '+(mine?a.accent:a.color+'66'))+'<div style="font-size:9px;font-weight:800;color:'+(mine?a.accent:'rgba(245,237,216,0.5)')+';margin-top:4px">'+a.name.split(' ')[0]+(mine?' \u2B50':'')+'</div></div>'});
+h+='</div><button onclick="renderName()" style="background:linear-gradient(135deg,#D4A017,#B8860B);color:#1a2510;border:none;border-radius:14px;padding:13px 34px;font-family:\'Fredoka One\',cursive;font-size:1rem;margin-top:10px">Continue to Mission \u2192</button></div>';
+document.getElementById('app').innerHTML=h}
 
-function renderName(){
-  const a=qav||AV.find(function(x){return x.id===S.avatarId});const col=a?.color||"#2D5016";
-  let h='<div style="min-height:100vh;background:linear-gradient(180deg,'+col+'22,#0e1609,#1a2510);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center">';
-  if(a)h+=avImg(a.id,80,'3px solid '+(a.accent||'#D4A017'));
-  h+='<h2 class="fc" style="font-size:1.25rem;color:#D4A017;margin:12px 0 18px">What\u2019s your agent name?</h2>';
-  h+='<input type="text" id="ni" value="'+(S.agentName||'')+'" placeholder="Enter your trail name..." style="width:100%;max-width:270px;padding:11px 14px;border-radius:9px;border:2px solid rgba(212,160,23,0.25);background:rgba(245,237,216,0.07);color:#F5EDD8;font-size:15px;font-weight:700;text-align:center">';
-  h+='<button onclick="const n=document.getElementById(\'ni\').value.trim();if(n){S.agentName=n;S.started=true;save();render()}" style="margin-top:18px;background:linear-gradient(135deg,#D4A017,#B8860B);color:#1a2510;border:none;border-radius:12px;padding:12px 34px;font-family:\'Fredoka One\',cursive;font-size:1rem">Begin Mission \u2192</button></div>';
-  document.getElementById('app').innerHTML=h;
-}
+function renderName(){const a=qav||AV.find(x=>x.id===S.avatarId),col=a?.color||"#2D5016";
+let h='<div style="min-height:100vh;background:linear-gradient(180deg,'+col+'22,#0e1609,#1a2510);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center">';
+if(a)h+=aI(a.id,80,'3px solid '+(a.accent||'#D4A017'));
+h+='<h2 class="fc" style="font-size:1.25rem;color:#D4A017;margin:12px 0 18px">What\u2019s your agent name?</h2>';
+h+='<input type="text" id="ni" value="'+(S.agentName||'')+'" placeholder="Enter your trail name..." style="width:100%;max-width:270px;padding:11px 14px;border-radius:9px;border:2px solid rgba(212,160,23,0.25);background:rgba(245,237,216,0.07);color:#F5EDD8;font-size:15px;font-weight:700;text-align:center">';
+h+='<button onclick="const n=document.getElementById(\'ni\').value.trim();if(n){S.agentName=n;S.started=true;save();render()}" style="margin-top:18px;background:linear-gradient(135deg,#D4A017,#B8860B);color:#1a2510;border:none;border-radius:12px;padding:12px 34px;font-family:\'Fredoka One\',cursive;font-size:1rem">Begin Mission \u2192</button></div>';
+document.getElementById('app').innerHTML=h}
+
+// ── Event delegation for sound buttons ──
+document.addEventListener('click',e=>{const btn=e.target.closest('.snd');if(!btn)return;e.stopPropagation();const t=btn.getAttribute('data-text');if(!t)return;if(_spk){stopSpeak();return}btn.classList.add('active');speak(t)});
 
 load();
 if(S.started)render();else renderOnboard();
